@@ -4334,14 +4334,19 @@ function parseRowOrientation(rows, doc, anchor, getStyle, doctorName) {
 
   const row = rows[doc.r] || [];
   for (let c = doc.c + 1; c < row.length; c++) {
-    let date = header[c] ? parseDateCellWithRollover(header[c], monthAnchor, prevDate) : null;
-    if (date) prevDate = date;
-    if (!date) date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
-    seq++;
+    let date = (!anchor.ignoreDates && header[c]) ? parseDateCellWithRollover(header[c], monthAnchor, prevDate) : null;
+    if (date) { prevDate = date; }
+    else if (!anchor.ignoreDates) {
+      date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
+    }
     const cell = getStyle ? getStyle(doc.r, c) : null;
     const colorType = colorTypeFromStyle(cell);
     const parsed = parseShiftValue(row[c], colorType);
-    if (!parsed) continue;
+    if (!parsed) { seq++; continue; }
+    if (anchor.ignoreDates) {
+      date = anchor.explicitStart ? addDays(anchor.explicitStart, result.length) : addDays(new Date(anchor.year, anchor.month, 1), result.length);
+    }
+    seq++;
     result.push({
       date: keyOf(date), type: parsed.type, code: parsed.code || null,
       raw: String(row[c]), colorType
@@ -4365,14 +4370,19 @@ function parseColumnOrientation(rows, doc, anchor, getStyle) {
   let prevDate = null;
   for (let r = doc.r + 1; r < rows.length; r++) {
     const rawDate = rows[r]?.[bestDateCol];
-    let date = parseDateCellWithRollover(rawDate, anchor, prevDate);
-    if (date) prevDate = date;
-    if (!date) date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
-    seq++;
+    let date = !anchor.ignoreDates ? parseDateCellWithRollover(rawDate, anchor, prevDate) : null;
+    if (date) { prevDate = date; }
+    else if (!anchor.ignoreDates) {
+      date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
+    }
     const cell = getStyle ? getStyle(r, doc.c) : null;
     const colorType = colorTypeFromStyle(cell);
     const parsed = parseShiftValue(rows[r]?.[doc.c], colorType);
-    if (!parsed) continue;
+    if (!parsed) { seq++; continue; }
+    if (anchor.ignoreDates) {
+      date = anchor.explicitStart ? addDays(anchor.explicitStart, result.length) : addDays(new Date(anchor.year, anchor.month, 1), result.length);
+    }
+    seq++;
     result.push({ date: keyOf(date), type: parsed.type, code: parsed.code || null, raw: String(rows[r][doc.c]), colorType });
   }
   return { result, orientation: "column", dateColumn: bestDateCol };
@@ -4386,11 +4396,17 @@ function parseRepeatedDoctorRows(rows, doctorName, anchor, getStyle) {
   rows.forEach((row, r) => {
     if (!row.some((c) => cellMatchesDoctor(c, tokens, fullName))) return;
     let date = null, dateCol = -1;
-    for (let c = 0; c < row.length; c++) {
-      date = parseDateCellWithRollover(row[c], anchor, prevDate);
-      if (date) { dateCol = c; break; }
+    if (!anchor.ignoreDates) {
+      for (let c = 0; c < row.length; c++) {
+        date = parseDateCellWithRollover(row[c], anchor, prevDate);
+        if (date) { dateCol = c; break; }
+      }
     }
-    if (!date) return;
+    if (!date) {
+      // sequence mode / no date found: map in order of appearance
+      date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, result.length) : null);
+      if (!date) return;
+    }
     prevDate = date;
     for (let c = 0; c < row.length; c++) {
       if (c === dateCol) continue;
@@ -4425,6 +4441,8 @@ function parseScheduleRows(inputRows, options = {}) {
   if (explicitStart && !isNaN(explicitStart.getTime())) {
     anchor = { year: explicitStart.getFullYear(), month: explicitStart.getMonth(), explicitStart };
   }
+  const ignoreDates = !!options.ignoreDates;
+  anchor.ignoreDates = ignoreDates;
   const getStyle = options.getStyle || null;
 
   if (!rows.length) return { ok: false, error: "الجدول فارغ أو غير مقروء." };
@@ -4569,6 +4587,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const [doctorName, setDoctorName] = useState(state.doctor.name);
   const [anchorKey, setAnchorKey] = useState(monthKey(now));
   const [startDate, setStartDate] = useState("");
+  const [ignoreDates, setIgnoreDates] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -4618,7 +4637,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
     setBusy(true);
     try {
       let parsed;
-      const baseOptions = { doctorName, anchorKey, startDate: startDate || undefined };
+      const baseOptions = { doctorName, anchorKey, startDate: startDate || undefined, ignoreDates };
       if (mode === "link") {
         if (!link.trim()) throw new Error("ضع رابط Google Sheets أولاً.");
         const rows = await fetchGoogleSheetCsv(link);
@@ -4821,7 +4840,11 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
             <div>
               <label className="field-label">تاريخ أول يوم في الجدول (مهم عند غياب التواريخ)</label>
               <input type="date" className="field" value={startDate} onChange={(e) => { setStartDate(e.target.value); if(e.target.value) setAnchorKey(e.target.value.slice(0,7)); }} />
-              <p className="text-[9px] muted mt-1">إذا كان الجدول يبدأ من منتصف/نهاية الشهر، حدّد أول يوم هنا ليُستورد بالترتيب الصحيح.</p>
+              <label className="flex items-center gap-2 mt-2 text-[10px] muted cursor-pointer">
+                <input type="checkbox" checked={ignoreDates} onChange={(e)=>setIgnoreDates(e.target.checked)} />
+                تجاهل تواريخ الجدول واستخدم الترتيب بالتسلسل من تاريخ البداية
+              </label>
+              <p className="text-[9px] muted mt-1">فعّل هذا الخيار إذا الجدول يعطيك تواريخ خاطئة وتريد نقل الشفتات بالترتيب تمامًا.</p>
             </div>
           </div>
 
