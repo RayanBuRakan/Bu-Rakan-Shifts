@@ -1221,6 +1221,86 @@ html.dark .water-drop.filled {
 }
 .print-only { display: none; }
 
+/* ===== Mood themes ===== */
+html[data-mood="hospital-night"] {
+  --accent: #7c8cff;
+  --accent-bright: #a5b4fc;
+  --accent-soft: rgba(124,140,255,0.14);
+  --accent-softer: rgba(124,140,255,0.10);
+  --bg: #0b1020;
+  --bg-warm: #0d1326;
+  --surface: #141a2e;
+  --surface-solid: #141a2e;
+  --surface-muted: #18203a;
+  --border: #232b45;
+  --border-strong: #34406a;
+  --text: #e8ebff;
+  --text-soft: #b8c0e0;
+  --muted: #8b93b8;
+  --faint: #687090;
+  --shadow: 0 16px 38px rgba(0,0,0,0.32);
+  --shadow-soft: 0 2px 10px rgba(0,0,0,0.2);
+  color-scheme: dark;
+}
+html[data-mood="calm-morning"] {
+  --accent: #5b8c5a;
+  --accent-bright: #7ab07a;
+  --accent-soft: #e8f2e6;
+  --accent-softer: #f2f8f1;
+  --bg: #f7f8f3;
+  --bg-warm: #f3f6ee;
+  --surface: #fffdf8;
+  --surface-solid: #fffdf8;
+  --surface-muted: #f3f5ee;
+  --border: #e2e8d8;
+  --border-strong: #c8d6bf;
+  --text: #243324;
+  --text-soft: #4f5f4d;
+  --muted: #6d7d6a;
+  --faint: #97a493;
+  --d: #5b8c5a; --d-soft: #e8f2e6; --d-text: #3f6a3f;
+  --e: #d4a24a; --e-soft: #fbf3df; --e-text: #8a6420;
+  --n: #7b8bb8; --n-soft: #eceff8; --n-text: #55648e;
+  --off: #c9d2c2; --off-soft: #f2f5ef; --off-text: #657560;
+  --shadow: 0 10px 28px rgba(70,90,60,0.07);
+  --shadow-soft: 0 2px 8px rgba(70,90,60,0.05);
+}
+html[data-mood="clinical-blue"] {
+  --accent: #2f6fb2;
+  --accent-bright: #5a98d8;
+  --accent-soft: #e8f1fa;
+  --accent-softer: #f1f6fb;
+  --bg: #f3f7fb;
+  --bg-warm: #eef4fa;
+  --surface: #fbfdff;
+  --surface-solid: #fbfdff;
+  --surface-muted: #f0f5fa;
+  --border: #d9e5f2;
+  --border-strong: #bfd2e6;
+  --text: #1d2d3f;
+  --text-soft: #4b5f75;
+  --muted: #6a7d91;
+  --faint: #96a7b8;
+  --d: #2f8f7a; --d-soft: #e6f5f1; --d-text: #1f6b5b;
+  --e: #3b82c4; --e-soft: #e8f1fa; --e-text: #2a6296;
+  --n: #5b6ea8; --n-soft: #eceff8; --n-text: #46568a;
+  --off: #c7d5e2; --off-soft: #f1f5f9; --off-text: #64798d;
+  --shadow: 0 10px 28px rgba(40,70,110,0.07);
+  --shadow-soft: 0 2px 8px rgba(40,70,110,0.05);
+}
+
+/* Print rotation report cleanly */
+@media print {
+  body.printing-report .nav-shell,
+  body.printing-report main,
+  body.printing-report footer,
+  body.printing-report .toast { display: none !important; }
+  body.printing-report [role="dialog"] { position: static !important; inset: auto !important; padding: 0 !important; background: white !important; backdrop-filter: none !important; }
+  body.printing-report [role="dialog"] > div { box-shadow: none !important; border: none !important; max-width: none !important; width: 100% !important; }
+  body.printing-report [role="dialog"] .modal-footer,
+  body.printing-report [role="dialog"] button { display: none !important; }
+}
+
 </style>
   <style>
     #boot-splash {
@@ -1905,9 +1985,18 @@ function formatHours(hours) {
   const v = Math.round((hours || 0) * 10) / 10;
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
-function greetingFor(now) {
+function greetingFor(now, live) {
   const h = now.getHours();
-  if (h < 5) return "طاب ليلك";
+  if (live && live.active) {
+    if (live.type === "N") return h < 5 ? "ليلة هادئة عليك" : "مساء المناوبة";
+    if (live.type === "E") return "مساء المناوبة";
+    if (live.type === "D") return h < 12 ? "صباح المناوبة" : "طاب يومك";
+  }
+  if (live && live.upcoming && !live.active) {
+    const hours = (live.start - now) / 3600000;
+    if (hours <= 3) return "استعد لشفتك";
+  }
+  if (h < 5) return "ليلة هادئة عليك";
   if (h < 12) return "صباح الخير";
   if (h < 17) return "طاب يومك";
   return "مساء الخير";
@@ -2021,7 +2110,7 @@ function createInitialState(now = new Date()) {
   return {
     version: APP_VERSION,
     doctor: {
-      name: "د. أحمد السالم",
+      name: "د. ريان خان",
       specialty: "طبيب مقيم — الطب الباطني",
       hospital: "مستشفى النور التخصصي"
     },
@@ -3115,7 +3204,7 @@ function TodayPage({ state, setState, now, live, navigate, showToast, openShiftM
             <span>{timeLabel(now)}</span>
           </div>
           <h1 className="display-title text-[27px] sm:text-[34px] leading-tight mt-2">
-            {greetingFor(now)}، <span style={{ color: "var(--accent)" }}>{firstName}</span>
+            {greetingFor(now, live)}، <span style={{ color: "var(--accent)" }}>{firstName}</span>
           </h1>
           <p className="text-[12.5px] sm:text-[13px] muted mt-2 max-w-[58ch] leading-relaxed">
             {live?.active
@@ -3176,11 +3265,280 @@ function shiftEndLabel(key, type, times) {
   return `${timeLabelFromString(t.start)} — ${timeLabel(end)}${end.getDate() !== start.getDate() ? " (+يوم)" : ""}`;
 }
 
+function leaveBlocksForRotation(state, rotation) {
+  const blocks = [];
+  let current = null;
+  for (let i = 0; i < rotation.days; i++) {
+    const key = addDaysKey(rotation.start, i);
+    const type = getType(state, key) || "OFF";
+    if (type === "OFF") {
+      if (!current) current = { start: key, end: key, days: 0 };
+      current.end = key;
+      current.days += 1;
+    } else if (current) {
+      blocks.push(current);
+      current = null;
+    }
+  }
+  if (current) blocks.push(current);
+  return blocks;
+}
+
+function RotationReportModal({ rotation, state, now, onClose }) {
+  if (!rotation) return null;
+  const stats = rotationStats(state, rotation, now);
+  const blocks = leaveBlocksForRotation(state, rotation);
+  const longBlocks = blocks.filter((b) => b.days > 3);
+  const longDays = longBlocks.reduce((s, b) => s + b.days, 0);
+  const totalPatients = (() => { let p = 0; for (let i=0;i<rotation.days;i++) p += dayPatients(state, addDaysKey(rotation.start,i)); return p; })();
+  const totalProcedures = (() => { let p = 0; for (let i=0;i<rotation.days;i++) p += procedureTotal(dayProcedures(state, addDaysKey(rotation.start,i))); return p; })();
+  const topProcs = (() => { const m={}; for(let i=0;i<rotation.days;i++){ const d=dayProcedures(state,addDaysKey(rotation.start,i)); Object.entries(d).forEach(([k,v])=>m[k]=(m[k]||0)+v);} return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,n])=>({label:PROCEDURE_MAP[id]?.label||id,n})); })();
+  return (
+    <Modal open={!!rotation} onClose={onClose} title="تقرير الروتيشن" subtitle="صفحة واحدة جاهزة للطباعة / PDF" icon="FileText" size="lg"
+      footer={<><button className="btn btn-secondary" onClick={onClose}>إغلاق</button><button className="btn btn-primary" onClick={() => { document.body.classList.add("printing-report"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("printing-report"), 400); }, 80); }}><Icon name="Printer" size={15} /> طباعة / حفظ PDF</button></>}>
+      <div id="rotation-report-print" className="rounded-2xl p-5 sm:p-6" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <p className="text-[10px] muted">تقرير روتيشن — منسّق الورديات الذكي</p>
+            <h2 className="display-title text-[24px] mt-1">{rotation.name}</h2>
+            <p className="text-[11px] muted mt-1">{rotation.hospital}{rotation.dept ? ` · ${rotation.dept}` : ""}</p>
+            <p className="text-[10px] num muted mt-1">{arabicDate(rotation.start)} — {arabicDate(rotation.end)} ({rotation.days} يوم)</p>
+          </div>
+          <div className="text-left">
+            <p className="text-[10px] muted">الطبيب</p>
+            <p className="text-[13px] font-semibold">{state.doctor?.name || "—"}</p>
+            <p className="text-[10px] muted mt-2">نسبة الإنجاز</p>
+            <p className="num text-[22px] font-semibold" style={{ color: "var(--accent)" }}>{stats.completed}%</p>
+          </div>
+        </div>
+        <div className="hairline my-4" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            ["الورديات", stats.shifts, "وردية"],
+            ["الساعات", formatHours(stats.hours), "ساعة"],
+            ["الليالي", stats.nights, "ليلة"],
+            ["أيام الراحة", stats.offDays, "يوم"],
+            ["المرضى", totalPatients, "مريض"],
+            ["الإجراءات", totalProcedures, "إجراء"],
+            ["إجازات طويلة (>٣)", longBlocks.length, "إجازة"],
+            ["أيام الإجازات الطويلة", longDays, "يوم"]
+          ].map(([label, value, unit]) => (
+            <div key={label} className="rounded-xl p-3" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+              <p className="text-[9px] muted">{label}</p>
+              <p className="mt-1"><span className="num text-[20px] font-semibold">{value}</span> <span className="text-[9px] muted">{unit}</span></p>
+            </div>
+          ))}
+        </div>
+        {topProcs.length ? (
+          <div className="mt-4">
+            <p className="text-[10.5px] font-semibold mb-2">أكثر الإجراءات</p>
+            <div className="flex flex-wrap gap-2">
+              {topProcs.map((p) => <span key={p.label} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px]" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>{p.label} <b className="num">{p.n}</b></span>)}
+            </div>
+          </div>
+        ) : null}
+        {longBlocks.length ? (
+          <div className="mt-4">
+            <p className="text-[10.5px] font-semibold mb-2">الإجازات الطويلة</p>
+            <div className="flex flex-wrap gap-2">
+              {longBlocks.map((b, i) => <span key={i} className="text-[10px] rounded-lg px-2.5 py-1.5" style={{ background: "var(--e-soft)", color: "var(--e-text)" }}><b className="num">{b.days}</b> أيام · <span className="num">{arabicDate(b.start,{short:true})} — {arabicDate(b.end,{short:true})}</span></span>)}
+            </div>
+          </div>
+        ) : null}
+        <div className="hairline my-4" />
+        <div className="flex items-center justify-between gap-2 text-[9px] muted">
+          <span>منسّق الورديات الذكي · {state.doctor?.name || ""}</span>
+          <span className="num">{arabicDate(keyOf(now))}</span>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function RotationDetailPanel({ state, setState, rotation, now, showToast, openShiftModal, openRotationModal, navigate, onReport }) {
+  const [filter, setFilter] = useState("all"); // all | off | work | long
+  if (!rotation) return null;
+  const stats = rotationStats(state, rotation, now);
+  const blocks = leaveBlocksForRotation(state, rotation);
+  const longBlocks = blocks.filter((b) => b.days > 3);
+  const longLeaveDays = longBlocks.reduce((s, b) => s + b.days, 0);
+  const isPast = keyOf(now) > rotation.end;
+  const isCurrent = keyOf(now) >= rotation.start && keyOf(now) <= rotation.end;
+
+  const rows = [];
+  for (let i = 0; i < rotation.days; i++) {
+    const key = addDaysKey(rotation.start, i);
+    const a = getAssignment(state, key);
+    const type = a?.type || "OFF";
+    const patients = dayPatients(state, key);
+    const procs = procedureTotal(dayProcedures(state, key));
+    rows.push({ key, type, code: a?.code || "", patients, procs });
+  }
+
+  const filtered = rows.filter((r) => {
+    if (filter === "off") return r.type === "OFF";
+    if (filter === "work") return r.type !== "OFF";
+    if (filter === "long") {
+      return longBlocks.some((b) => r.key >= b.start && r.key <= b.end);
+    }
+    return true;
+  });
+
+  const setPatients = (key, value) => {
+    const n = Math.max(0, Number(value) || 0);
+    setState((prev) => {
+      const prevStats = prev.dayStats[key] || { patients: 0, procedures: {} };
+      return { ...prev, dayStats: { ...prev.dayStats, [key]: { ...prevStats, patients: n } } };
+    });
+  };
+
+  const setRowType = (key, type) => {
+    setState((prev) => ({ ...prev, shifts: { ...prev.shifts, [key]: { type } } }));
+  };
+
+  const totalPatients = rows.reduce((s, r) => s + (Number(r.patients) || 0), 0);
+  const totalProcedures = rows.reduce((s, r) => s + (Number(r.procs) || 0), 0);
+  const goalP = Number(rotation.goalProcedures) || 0;
+  const goalM = Number(rotation.goalPatients) || 0;
+
+  return (
+    <div className="panel panel-pad mt-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="num text-[11px] font-semibold px-2 py-1 rounded-lg" style={{ background: `color-mix(in srgb, ${rotation.color} 14%, transparent)`, color: rotation.color }}>روتيشن {rotation.index}</span>
+            {isCurrent ? <span className="shift-chip" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>الحالي</span> : null}
+            {isPast ? <span className="shift-chip" style={{ background: "var(--surface-muted)", color: "var(--muted)" }}>سابق</span> : null}
+          </div>
+          <h2 className="display-title text-[22px] sm:text-[26px] mt-2">{rotation.name}</h2>
+          <p className="text-[11px] muted mt-1">{rotation.hospital}{rotation.dept ? ` · ${rotation.dept}` : ""}</p>
+          <p className="text-[10px] muted mt-1 num">{arabicDate(rotation.start)} — {arabicDate(rotation.end)} · {rotation.days} يوم</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-secondary btn-sm" onClick={() => openRotationModal(rotation)}><Icon name="Settings2" size={14} /> تعديل الروتيشن</button>
+          <button className="btn btn-secondary btn-sm" onClick={() => navigate("import")}><Icon name="FileSpreadsheet" size={14} /> استيراد جدول</button>
+          <button className="btn btn-primary btn-sm" onClick={() => onReport && onReport(rotation)}><Icon name="Printer" size={14} /> تقرير PDF</button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 mt-4">
+        <StatTile label="الورديات" value={stats.shifts} icon="Stethoscope" sub={`${stats.workedShifts} منجزة`} />
+        <StatTile label="المرضى" value={totalPatients} icon="Users" sub="مجموع الروتيشن" />
+        <StatTile label="الليالي" value={stats.nights} icon="MoonStar" sub={`${stats.remainingNights} متبقية`} />
+        <StatTile label="أيام الراحة" value={stats.offDays} icon="Coffee" sub={`من ${rotation.days} يوم`} />
+        <StatTile label="إجازات طويلة" value={longBlocks.length} icon="Palmtree" sub={`${longLeaveDays} يوم (>3)`} />
+        <StatTile label="الإنجاز" value={`${stats.completed}%`} icon="Target" sub={isPast ? "مكتمل" : "من الروتيشن"} />
+      </div>
+
+      <div className="mt-4 rounded-2xl p-4" style={{ background: "linear-gradient(145deg, var(--accent-soft), var(--surface-muted))", border: "1px solid var(--border)" }}>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <p className="text-[11px] font-semibold inline-flex items-center gap-1.5"><Icon name="Target" size={14} style={{ color: "var(--accent)" }} /> بطاقة الروتيشن</p>
+            <p className="text-[9.5px] muted mt-1">{isPast ? "ملخص نهاية الروتيشن — ما الذي أنجزته." : "تقدّمك الحي في هذا الروتيشن."}</p>
+          </div>
+          <span className="shift-chip" style={{ background: "var(--surface)", color: "var(--muted)" }}>{stats.completed}%</span>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 mt-3">
+          <div className="rounded-xl p-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <div className="flex items-center justify-between text-[10.5px]"><span className="muted">الإجراءات المنجزة</span><span className="num font-semibold">{totalProcedures}{goalP ? ` / ${goalP}` : ""}</span></div>
+            <div className="mt-2"><MiniProgress value={goalP ? Math.min(100, (totalProcedures/goalP)*100) : (stats.completed || 0)} color="var(--accent)" height={6} /></div>
+            <p className="text-[9px] muted mt-1.5">{goalP ? (totalProcedures >= goalP ? "وصلت للهدف!" : `بقي ${Math.max(0, goalP-totalProcedures)} إجراء`) : "حدد هدف الإجراءات من تعديل الروتيشن."}</p>
+          </div>
+          <div className="rounded-xl p-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
+            <div className="flex items-center justify-between text-[10.5px]"><span className="muted">المرضى</span><span className="num font-semibold">{totalPatients}{goalM ? ` / ${goalM}` : ""}</span></div>
+            <div className="mt-2"><MiniProgress value={goalM ? Math.min(100, (totalPatients/goalM)*100) : (stats.completed || 0)} color="var(--d)" height={6} /></div>
+            <p className="text-[9px] muted mt-1.5">{goalM ? (totalPatients >= goalM ? "وصلت للهدف!" : `بقي ${Math.max(0, goalM-totalPatients)} مريض`) : "حدد هدف المرضى من تعديل الروتيشن."}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 mt-3 text-[10px]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="Stethoscope" size={12} style={{ color:"var(--accent)" }} /> {stats.shifts} وردية</span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="MoonStar" size={12} style={{ color:"var(--n)" }} /> {stats.nights} ليالي</span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="Coffee" size={12} style={{ color:"var(--e)" }} /> {stats.offDays} أيام راحة</span>
+        </div>
+      </div>
+
+      {longBlocks.length ? (
+        <div className="mt-4 rounded-xl p-3" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+          <p className="text-[10.5px] font-medium mb-2 inline-flex items-center gap-1.5"><Icon name="Palmtree" size={13} style={{ color: "var(--accent)" }} /> الإجازات الطويلة (أكثر من ٣ أيام)</p>
+          <div className="flex flex-wrap gap-2">
+            {longBlocks.map((b, i) => (
+              <span key={i} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px]" style={{ background: "var(--e-soft)", color: "var(--e-text)" }}>
+                <span className="num font-semibold">{b.days}</span> أيام
+                <span className="opacity-60">·</span>
+                <span className="num">{arabicDate(b.start, { short: true })} — {arabicDate(b.end, { short: true })}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-[13px] font-semibold">جدول الروتيشن</h3>
+          <span className="text-[9.5px] muted">({filtered.length} يوم)</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {[["all","الكل"],["work","ورديات"],["off","راحة"],["long","إجازات طويلة"]].map(([id, label]) => (
+            <button key={id} className={`btn btn-sm ${filter === id ? "btn-primary" : "btn-secondary"}`} onClick={() => setFilter(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-3 overflow-auto rounded-xl" style={{ border: "1px solid var(--border)" }}>
+        <table className="w-full text-[10.5px]" style={{ minWidth: 620 }}>
+          <thead>
+            <tr style={{ background: "var(--surface-muted)", color: "var(--muted)" }}>
+              <th className="text-right px-3 py-2 font-medium">التاريخ</th>
+              <th className="text-right px-3 py-2 font-medium">اليوم</th>
+              <th className="text-right px-3 py-2 font-medium">الشفت</th>
+              <th className="text-right px-3 py-2 font-medium">الرمز</th>
+              <th className="text-right px-3 py-2 font-medium">المرضى</th>
+              <th className="text-right px-3 py-2 font-medium">إجراءات</th>
+              <th className="text-right px-3 py-2 font-medium">تعديل</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((r) => {
+              const m = SHIFT_TYPES[r.type] || SHIFT_TYPES.OFF;
+              const isToday = r.key === keyOf(now);
+              const inLong = longBlocks.some((b) => r.key >= b.start && r.key <= b.end);
+              return (
+                <tr key={r.key} style={{ borderTop: "1px solid var(--border)", background: isToday ? "var(--accent-softer)" : inLong && r.type === "OFF" ? "color-mix(in srgb, var(--e-soft) 40%, transparent)" : undefined }}>
+                  <td className="px-3 py-2 num whitespace-nowrap">{arabicDate(r.key, { short: true })}</td>
+                  <td className="px-3 py-2 muted whitespace-nowrap">{WEEKDAYS_SHORT[parseKey(r.key).getDay()]}</td>
+                  <td className="px-3 py-2">
+                    <select className="field !py-1 !px-2 !text-[10px] !w-auto min-w-[96px]" value={r.type} onChange={(e) => setRowType(r.key, e.target.value)} style={{ color: m.text }}>
+                      {["D","E","N","OFF"].map((t) => <option key={t} value={t}>{SHIFT_TYPES[t].label}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-3 py-2 muted num">{r.code || "—"}</td>
+                  <td className="px-3 py-2">
+                    <input className="field !py-1 !px-2 !text-[10px] num w-[72px]" type="number" min="0" value={r.patients} onChange={(e) => setPatients(r.key, e.target.value)} />
+                  </td>
+                  <td className="px-3 py-2 num muted">{r.procs || "—"}</td>
+                  <td className="px-3 py-2">
+                    <button className="btn btn-ghost btn-sm" onClick={() => openShiftModal(r.key)}><Icon name="Pencil" size={12} /></button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[9.5px] muted mt-2">يمكنك تعديل الشفت وعدد المرضى مباشرة من الجدول، أو فتح اليوم للتفاصيل.</p>
+    </div>
+  );
+}
+
 function CalendarPage({ state, setState, now, showToast, openShiftModal, openRotationModal, navigate }) {
   const todayKey = keyOf(now);
   const [cursor, setCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const currentRot = currentRotation(state, now);
+  const [selectedRotId, setSelectedRotId] = useState(() => (currentRotation(state, new Date()) || state.rotations[0] || {}).id || "");
+  const [reportRotId, setReportRotId] = useState(null);
   const [yearStart, yearEnd] = state.rotations.length ? [state.rotations[0].start, state.rotations[12].end] : ["", ""];
+  const selectedRot = state.rotations.find((r) => r.id === selectedRotId) || currentRot || state.rotations[0] || null;
+  const reportRot = state.rotations.find((r) => r.id === reportRotId) || null;
 
   const summary = useMemo(() => {
     let work = 0, nights = 0, off = 0, total = 0;
@@ -3258,11 +3616,15 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
           {state.rotations.map((r) => {
             const s = rotationStats(state, r, now);
             const isCurrent = currentRot && currentRot.id === r.id;
+            const isSelected = selectedRot && selectedRot.id === r.id;
             return (
-              <button key={r.id} onClick={() => openRotationModal(r)} className={`rotation-card ${isCurrent ? "current" : ""}`}>
+              <button key={r.id} onClick={() => { setSelectedRotId(r.id); setCursor(new Date(parseKey(r.start).getFullYear(), parseKey(r.start).getMonth(), 1)); }} className={`rotation-card ${isCurrent ? "current" : ""}`} style={isSelected ? { outline: "2px solid var(--accent)", outlineOffset: 1 } : undefined}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="num text-[10px] font-semibold" style={{ color: r.color }}>{String(r.index).padStart(2, "0")}</span>
-                  {isCurrent ? <span className="text-[8.5px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>الحالي</span> : <span className="text-[8.5px] faint">{s.completed}%</span>}
+                  <div className="flex items-center gap-1">
+                    {isCurrent ? <span className="text-[8.5px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>الحالي</span> : <span className="text-[8.5px] faint">{s.completed}%</span>}
+                    <span onClick={(e) => { e.stopPropagation(); openRotationModal(r); }} className="inline-flex h-5 w-5 items-center justify-center rounded-md hover:brightness-110" style={{ background: "var(--surface-muted)", color: "var(--muted)" }} title="تعديل الروتيشن"><Icon name="Settings2" size={10} /></span>
+                  </div>
                 </div>
                 <p className="text-[12px] font-semibold mt-1.5 truncate">{r.name}</p>
                 <p className="text-[9px] muted mt-0.5 truncate">{r.hospital}</p>
@@ -3347,6 +3709,19 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
           <span className="inline-flex items-center gap-1.5"><span className="h-1 w-4 rounded-full" style={{ background: "var(--accent)" }} /> شريط لون الروتيشن الحالي</span>
         </div>
       </div>
+
+      <RotationDetailPanel
+        state={state}
+        setState={setState}
+        rotation={selectedRot}
+        now={now}
+        showToast={showToast}
+        openShiftModal={openShiftModal}
+        openRotationModal={openRotationModal}
+        navigate={navigate}
+        onReport={(r) => setReportRotId(r.id)}
+      />
+      <RotationReportModal rotation={reportRot} state={state} now={now} onClose={() => setReportRotId(null)} />
     </div>
   );
 }
@@ -3354,23 +3729,28 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
 function ShiftEditorModal({ state, setState, dateKey, open, onClose, showToast }) {
   const [type, setType] = useState("OFF");
   const [code, setCode] = useState("");
+  const [patients, setPatients] = useState(0);
   useEffect(() => {
     if (!open || !dateKey) return;
     const a = getAssignment(state, dateKey);
     setType(a?.type || "OFF");
     setCode(a?.code || "");
-  }, [open, dateKey, state.shifts]);
+    setPatients(dayPatients(state, dateKey));
+  }, [open, dateKey, state.shifts, state.dayStats]);
   if (!open || !dateKey) return null;
   const rot = getRotationForDate(state, dateKey);
   const times = getTimes(state, dateKey);
-  const currentPatients = dayPatients(state, dateKey);
   const currentProcs = procedureTotal(dayProcedures(state, dateKey));
 
   const save = () => {
-    setState((prev) => ({
-      ...prev,
-      shifts: { ...prev.shifts, [dateKey]: { type, ...(code && type !== "OFF" ? { code } : {}) } }
-    }));
+    setState((prev) => {
+      const prevStats = prev.dayStats[dateKey] || { patients: 0, procedures: {} };
+      return {
+        ...prev,
+        shifts: { ...prev.shifts, [dateKey]: { type, ...(code && type !== "OFF" ? { code } : {}) } },
+        dayStats: { ...prev.dayStats, [dateKey]: { ...prevStats, patients: Math.max(0, Number(patients) || 0) } }
+      };
+    });
     showToast(`تم تحديث ${arabicDate(dateKey, { short: true })} إلى ${SHIFT_TYPES[type].label}.`, "CalendarCheck2");
     onClose();
   };
@@ -3419,8 +3799,16 @@ function ShiftEditorModal({ state, setState, dateKey, open, onClose, showToast }
         </div>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <StatTile label="مرضى اليوم" value={currentPatients} icon="Users" />
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="rounded-2xl p-3" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+          <label className="field-label mb-1.5">عدد المرضى (لهذا اليوم)</label>
+          <div className="flex items-center gap-2">
+            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => setPatients((p) => Math.max(0, (Number(p) || 0) - 1))} aria-label="إنقاص المرضى"><Icon name="Minus" size={12} /></button>
+            <input className="field !py-1.5 text-center num" type="number" min="0" value={patients} onChange={(e) => setPatients(Math.max(0, Number(e.target.value) || 0))} />
+            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => setPatients((p) => (Number(p) || 0) + 1)} aria-label="زيادة المرضى"><Icon name="Plus" size={12} /></button>
+          </div>
+          <p className="text-[9px] muted mt-1.5">يُستخدم في إحصائيات الروتيشن.</p>
+        </div>
         <StatTile label="إجراءات" value={currentProcs} icon="Stethoscope" />
         <StatTile label="مدة الشفت" value={type === "OFF" ? "—" : formatHours(times[type]?.hours || 0)} unit="ساعة" icon="Timer" />
       </div>
@@ -3435,12 +3823,16 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
   const [name, setName] = useState("");
   const [hospital, setHospital] = useState("");
   const [times, setTimes] = useState(clone(DEFAULT_TIMES));
+  const [goalProcedures, setGoalProcedures] = useState("");
+  const [goalPatients, setGoalPatients] = useState("");
 
   useEffect(() => {
     if (!open || !rotation) return;
     setName(rotation.name);
     setHospital(rotation.hospital);
     setTimes(rotationTimes(rotation.times));
+    setGoalProcedures(rotation.goalProcedures ?? "");
+    setGoalPatients(rotation.goalPatients ?? "");
   }, [open, rotation]);
 
   if (!open || !rotation) return null;
@@ -3457,7 +3849,7 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
   const save = () => {
     setState((prev) => ({
       ...prev,
-      rotations: prev.rotations.map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, times: clone(times) } : r)
+      rotations: prev.rotations.map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, times: clone(times), goalProcedures: goalProcedures === "" ? "" : Math.max(0, Number(goalProcedures)||0), goalPatients: goalPatients === "" ? "" : Math.max(0, Number(goalPatients)||0) } : r)
     }));
     showToast("تم حفظ إعدادات الروتيشن.", "Route");
     onClose();
@@ -3476,6 +3868,14 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
         <div>
           <label className="field-label">المستشفى</label>
           <input className="field" value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="اسم المستشفى" />
+        </div>
+        <div>
+          <label className="field-label">هدف الإجراءات (اختياري)</label>
+          <input className="field" type="number" min="0" value={goalProcedures} onChange={(e) => setGoalProcedures(e.target.value)} placeholder="مثال: 20" />
+        </div>
+        <div>
+          <label className="field-label">هدف المرضى (اختياري)</label>
+          <input className="field" type="number" min="0" value={goalPatients} onChange={(e) => setGoalPatients(e.target.value)} placeholder="مثال: 200" />
         </div>
       </div>
       <div className="mt-4 flex items-center justify-between">
@@ -4084,11 +4484,27 @@ function sampleScheduleRows(now) {
   return [header, doctorRow, colleagueRow];
 }
 
+async function loadTesseract() {
+  if (window.Tesseract) return window.Tesseract;
+  await new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('تعذّر تحميل محرّك OCR. تحتاج اتصال إنترنت لأول مرة.'));
+    document.head.appendChild(s);
+  });
+  return window.Tesseract;
+}
+
 function ImportPage({ state, setState, now, showToast, navigate }) {
   const [mode, setMode] = useState("link");
   const [link, setLink] = useState("");
   const [paste, setPaste] = useState("");
   const [file, setFile] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [ocrText, setOcrText] = useState("");
+  const [ocrProgress, setOcrProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [doctorName, setDoctorName] = useState(state.doctor.name);
   const [anchorKey, setAnchorKey] = useState(monthKey(now));
@@ -4099,7 +4515,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const inputRef = useRef(null);
   const [yearStart, yearEnd] = [state.rotations[0]?.start, state.rotations[12]?.end];
 
-  const sourceTitle = mode === "link" ? "رابط Google Sheets" : mode === "file" ? file?.name || "ملف Excel / CSV" : "نص الجدول";
+  const sourceTitle = mode === "link" ? "رابط Google Sheets" : mode === "file" ? file?.name || "ملف Excel / CSV" : mode === "image" ? imageFile?.name || "صورة جدول" : "نص الجدول";
   const inRange = result?.shifts?.filter((s) => s.date >= yearStart && s.date <= yearEnd) || [];
   const outOfRange = (result?.shifts?.length || 0) - inRange.length;
 
@@ -4114,8 +4530,17 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const onFile = (f) => {
     if (!f) return;
     const ext = (f.name.split(".").pop() || "").toLowerCase();
+    const isImage = ["png","jpg","jpeg","webp","bmp","gif"].includes(ext) || (f.type||"").startsWith("image/");
+    if (isImage) {
+      setImageFile(f);
+      setMode("image");
+      setResult(null);
+      setError("");
+      setOcrText("");
+      return;
+    }
     if (!["xlsx", "xls", "csv"].includes(ext)) {
-      setError("الملف يجب أن يكون بصيغة XLSX أو XLS أو CSV.");
+      setError("الملف يجب أن يكون بصيغة XLSX أو XLS أو CSV أو صورة (PNG/JPG).");
       return;
     }
     setFile(f);
@@ -4147,6 +4572,22 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
           parsed = parseWorkbookBuffer(buffer, baseOptions);
         }
         setSourceLabel(file.name);
+      } else if (mode === "image") {
+        let text = (ocrText || "").trim();
+        if (!text) {
+          if (!imageFile) throw new Error("اختر صورة الجدول أولاً.");
+          setOcrProgress(1);
+          const Tesseract = await loadTesseract();
+          const { data } = await Tesseract.recognize(imageFile, "eng+ara", {
+            logger: (m) => { if (m && m.status === "recognizing text") setOcrProgress(Math.round((m.progress || 0) * 100)); }
+          });
+          text = (data && data.text ? data.text : "").trim();
+          setOcrText(text);
+        }
+        if (!text) throw new Error("لم أستطع قراءة نص واضح من الصورة. جرّب صورة أوضح أو قص الجدول فقط.");
+        const rows = parseDelimitedText(text);
+        parsed = parseScheduleRows(rows, { ...baseOptions, sourceLabel: imageFile?.name || "صورة جدول" });
+        setSourceLabel(imageFile?.name || "صورة (OCR)");
       } else {
         if (!paste.trim()) throw new Error("الصق الجدول أولاً أو استخدم النموذج التجريبي.");
         const rows = parseDelimitedText(paste);
@@ -4196,6 +4637,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const modes = [
     { id: "link", label: "Google Sheets", icon: "Link2", desc: "رابط عام أو CSV" },
     { id: "file", label: "Excel / CSV", icon: "FileSpreadsheet", desc: "قراءة ملف كامل" },
+    { id: "image", label: "صورة الجدول", icon: "ScanLine", desc: "OCR ذكي" },
     { id: "paste", label: "لصق الجدول", icon: "ClipboardPaste", desc: "أسرع طريقة" }
   ];
 
@@ -4205,14 +4647,14 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
         <div className="flex flex-wrap items-center gap-2 eyebrow"><Icon name="WandSparkles" size={14} /> محرك الاستيراد الذكي</div>
         <h1 className="display-title text-[25px] sm:text-[30px] leading-tight mt-1.5">استورد جدولك في ثوانٍ</h1>
         <p className="text-[12.5px] muted mt-1.5 max-w-[72ch] leading-relaxed">
-          ابحث تلقائياً عن اسمك داخل جدول المناوبات، واستخرج وردياتك مع التعرف على الرموز الطبية والألوان. يدعم Google Sheets، Excel، CSV، أو اللصق المباشر.
+          ابحث تلقائياً عن اسمك داخل جدول المناوبات، واستخرج وردياتك مع التعرف على الرموز الطبية والألوان. يدعم Google Sheets، Excel، CSV، صورة/لقطة شاشة (OCR)، أو اللصق المباشر.
         </p>
       </section>
 
       <div className="grid lg:grid-cols-12 gap-4">
         <div className="panel panel-pad lg:col-span-8">
           <SectionHead icon="FileSpreadsheet" title="مصدر الجدول" subtitle="اختر طريقة الاستيراد المناسبة" />
-          <div className="grid grid-cols-3 gap-2.5 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
             {modes.map((m) => (
               <button key={m.id} onClick={() => { setMode(m.id); setError(""); setResult(null); }} className={`import-source ${mode === m.id ? "active" : ""}`}>
                 <div className="flex items-center justify-between gap-1">
@@ -4267,6 +4709,32 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
                     </>
                   )}
                 </div>
+              </div>
+            ) : mode === "image" ? (
+              <div>
+                <input ref={inputRef} type="file" accept="image/*,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+                <div className={`drop-zone flex flex-col items-center justify-center text-center px-4 py-8 cursor-pointer ${dragging ? "dragging" : ""}`}
+                  onClick={() => inputRef.current?.click()}
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => { e.preventDefault(); setDragging(false); onFile(e.dataTransfer.files?.[0]); }}
+                  role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}>
+                  <span className="icon-box icon-box-lg mb-3" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}><Icon name="ScanLine" size={22} /></span>
+                  {imageFile ? (
+                    <><p className="text-[12.5px] font-semibold">{imageFile.name}</p><p className="text-[10.5px] muted mt-1">{(imageFile.size / 1024).toFixed(0)} كيلوبايت · اضغط للتبديل</p></>
+                  ) : (
+                    <><p className="text-[12.5px] font-semibold">ارفع لقطة شاشة لجدول الورديات</p><p className="text-[10.5px] muted mt-1">PNG · JPG · سيتم قراءة الجدول وتحويله تلقائيًا (OCR)</p></>
+                  )}
+                </div>
+                {imageFile ? <p className="text-[10px] muted mt-2 inline-flex items-center gap-1.5"><Icon name="Info" size={11} /> أفضل نتيجة: صورة واضحة، قص الجدول فقط، وتأكد أن الأرقام/الرموز ظاهرة.</p> : null}
+                {busy && mode === "image" ? <p className="text-[10px] mt-2" style={{ color: "var(--accent)" }}>جارٍ قراءة الصورة… {ocrProgress}%</p> : null}
+                {ocrText ? (
+                  <div className="mt-3">
+                    <label className="field-label">النص المستخرج (يمكنك تصحيحه قبل الاعتماد)</label>
+                    <textarea className="field min-h-[110px] font-mono text-[11px]" dir="ltr" value={ocrText} onChange={(e)=>setOcrText(e.target.value)} />
+                    <p className="text-[9.5px] muted mt-1">عدّل النص ثم اضغط «تحليل الجدول» ليُعاد تفسيره.</p>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div>
@@ -4447,16 +4915,66 @@ function BedEditModal({ open, bed, onClose, onSave, onDischarge, privacyBlur }) 
   );
 }
 
-function BedCard({ bed, privacyBlur, movingId, onEdit, onDischarge, onMove, onSelectTarget }) {
+function BedCard({ bed, privacyBlur, movingId, onEdit, onDischarge, onMove, onSelectTarget, onDragSwap }) {
   const isMoving = movingId === bed.id;
   const isTarget = movingId && movingId !== bed.id;
+  const [dragOver, setDragOver] = React.useState(false);
+  const touchRef = React.useRef(null);
+
+  const onDragStart = (e) => {
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/bed-id", String(bed.id));
+    try { e.dataTransfer.setData("text/plain", String(bed.id)); } catch(err) {}
+  };
+  const onDragOver = (e) => { e.preventDefault(); setDragOver(true); };
+  const onDragLeave = () => setDragOver(false);
+  const onDrop = (e) => {
+    e.preventDefault(); setDragOver(false);
+    const from = Number(e.dataTransfer.getData("text/bed-id") || e.dataTransfer.getData("text/plain"));
+    if (from && from !== bed.id) onDragSwap(from, bed.id);
+  };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "touch") return;
+    if (e.target.closest("button")) return;
+    touchRef.current = { id: bed.id, x: e.clientX, y: e.clientY, active: false, el: e.currentTarget };
+  };
+  const onPointerMove = (e) => {
+    const t = touchRef.current;
+    if (!t || t.id !== bed.id) return;
+    const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y);
+    if (!t.active && (dx > 10 || dy > 10)) { t.active = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.style.opacity = "0.6"; }
+  };
+  const onPointerUp = (e) => {
+    const t = touchRef.current;
+    if (!t || t.id !== bed.id) return;
+    if (t.active) {
+      e.currentTarget.style.opacity = "";
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const card = el && el.closest && el.closest("[data-bed-id]");
+      const to = card ? Number(card.getAttribute("data-bed-id")) : null;
+      if (to && to !== bed.id) onDragSwap(bed.id, to);
+    }
+    touchRef.current = null;
+  };
+
   return (
     <div
-      className={`bed-card ${bed.occupied ? "occupied" : ""} ${isMoving ? "selected" : ""} ${isTarget ? "moving-target" : ""}`}
+      data-bed-id={bed.id}
+      draggable
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      className={`bed-card ${bed.occupied ? "occupied" : ""} ${isMoving ? "selected" : ""} ${isTarget || dragOver ? "moving-target" : ""}`}
       onClick={() => { if (isTarget) onSelectTarget(bed.id); }}
       role={isTarget ? "button" : undefined}
       tabIndex={isTarget ? 0 : undefined}
       onKeyDown={(e) => { if (isTarget && (e.key === "Enter" || e.key === " ")) onSelectTarget(bed.id); }}
+      style={{ cursor: "grab", touchAction: "pan-y" }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -4539,26 +5057,33 @@ function BedsPage({ state, setState, now, live, showToast, openHandover }) {
     });
   };
 
-  const moveTo = (targetId) => {
-    if (!movingId || movingId === targetId) { setMovingId(null); return; }
-    const source = state.beds.find((b) => b.id === movingId);
-    const target = state.beds.find((b) => b.id === targetId);
+  const swapBeds = (fromId, toId) => {
+    if (!fromId || !toId || fromId === toId) { setMovingId(null); return; }
+    const source = state.beds.find((b) => b.id === fromId);
+    const target = state.beds.find((b) => b.id === toId);
+    if (!source || !target) return;
     setState((prev) => {
-      const from = prev.beds.find((b) => b.id === movingId);
-      const to = prev.beds.find((b) => b.id === targetId);
+      const from = prev.beds.find((b) => b.id === fromId);
+      const to = prev.beds.find((b) => b.id === toId);
       if (!from || !to) return prev;
       const content = (bed) => ({ occupied: bed.occupied, code: bed.code, note: bed.note, since: bed.since });
       return {
         ...prev,
         beds: prev.beds.map((b) => {
-          if (b.id === movingId) return { ...b, ...content(to) };
-          if (b.id === targetId) return { ...b, ...content(from) };
+          if (b.id === fromId) return { ...b, ...content(to) };
+          if (b.id === toId) return { ...b, ...content(from) };
           return b;
         })
       };
     });
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     showToast(`تم تبديل محتوى ${bedLabel(source)} مع ${bedLabel(target)}.`, "ArrowLeftRight");
     setMovingId(null);
+  };
+
+  const moveTo = (targetId) => {
+    if (!movingId || movingId === targetId) { setMovingId(null); return; }
+    swapBeds(movingId, targetId);
   };
 
   const renameBed = (id, label) => {
@@ -4769,7 +5294,7 @@ function BedsPage({ state, setState, now, live, showToast, openHandover }) {
           ) : null}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 mt-4">
             {state.beds.map((bed) => (
-              <BedCard key={bed.id} bed={bed} privacyBlur={state.privacyBlur} movingId={movingId} onEdit={setEditingBed} onDischarge={discharge} onMove={(id) => setMovingId(movingId === id ? null : id)} onSelectTarget={moveTo} />
+              <BedCard key={bed.id} bed={bed} privacyBlur={state.privacyBlur} movingId={movingId} onEdit={setEditingBed} onDischarge={discharge} onMove={(id) => setMovingId(movingId === id ? null : id)} onSelectTarget={moveTo} onDragSwap={swapBeds} />
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t text-[10px] muted" style={{ borderColor: "var(--border)" }}>
@@ -5383,6 +5908,147 @@ function SwapPage({ state, setState, now, live, showToast, navigate }) {
 }
 
 
+/* ===== 55-leaves.jsx ===== */
+/* ============================================================
+   Leaves / rest days tab
+   ============================================================ */
+function LeavesPage({ state, now }) {
+  const todayKey = keyOf(now);
+  const all = state.rotations.map((r) => {
+    const stats = rotationStats(state, r, now);
+    const blocks = leaveBlocksForRotation(state, r);
+    const longBlocks = blocks.filter((b) => b.days > 3);
+    const longDays = longBlocks.reduce((s, b) => s + b.days, 0);
+    const longest = blocks.reduce((m, b) => Math.max(m, b.days), 0);
+    const isPast = todayKey > r.end;
+    const isCurrent = todayKey >= r.start && todayKey <= r.end;
+    return { r, stats, blocks, longBlocks, longDays, longest, isPast, isCurrent };
+  });
+
+  const totals = all.reduce((acc, x) => {
+    acc.rest += x.stats.offDays;
+    acc.work += x.stats.shifts;
+    acc.longBlocks += x.longBlocks.length;
+    acc.longDays += x.longDays;
+    acc.longest = Math.max(acc.longest, x.longest);
+    return acc;
+  }, { rest: 0, work: 0, longBlocks: 0, longDays: 0, longest: 0 });
+
+  const totalDays = state.rotations.reduce((s, r) => s + r.days, 0);
+
+  return (
+    <div className="animate-page">
+      <div className="pt-6 pb-4">
+        <div className="flex items-center gap-2 eyebrow"><Icon name="Palmtree" size={13} /> إجازاتك وراحةك</div>
+        <h1 className="display-title text-[25px] sm:text-[30px] leading-tight mt-1.5">حاسبة أيام الراحة</h1>
+        <p className="text-[12px] muted mt-1.5">أيام الراحة لكل روتيشن + الإجازات الطويلة (أكثر من ٣ أيام) + الإجمالي السنوي</p>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 mb-4">
+        <StatTile label="إجمالي أيام الراحة" value={totals.rest} icon="Coffee" sub={`من ${totalDays} يوم`} />
+        <StatTile label="إجمالي الورديات" value={totals.work} icon="Stethoscope" sub="كل الروتيشنات" />
+        <StatTile label="إجازات طويلة" value={totals.longBlocks} icon="Palmtree" sub="أكثر من ٣ أيام" />
+        <StatTile label="أيام الإجازات الطويلة" value={totals.longDays} icon="CalendarDays" sub="مجموع أيامها" />
+        <StatTile label="أطول إجازة" value={totals.longest} icon="MoonStar" sub="يوم متتالي" />
+      </div>
+
+      <div className="panel panel-pad">
+        <SectionHead icon="BarChart3" title="تفصيل كل روتيشن" subtitle="الراحة، الإجازات الطويلة، ونسبة العمل/الراحة" />
+        <div className="mt-4 overflow-auto rounded-xl" style={{ border: "1px solid var(--border)" }}>
+          <table className="w-full text-[10.5px]" style={{ minWidth: 860 }}>
+            <thead>
+              <tr style={{ background: "var(--surface-muted)", color: "var(--muted)" }}>
+                <th className="text-right px-3 py-2.5 font-medium">الروتيشن</th>
+                <th className="text-right px-3 py-2.5 font-medium">الفترة</th>
+                <th className="text-right px-3 py-2.5 font-medium">أيام الراحة</th>
+                <th className="text-right px-3 py-2.5 font-medium">الورديات</th>
+                <th className="text-right px-3 py-2.5 font-medium">نسبة الراحة</th>
+                <th className="text-right px-3 py-2.5 font-medium">إجازات طويلة (&gt;٣)</th>
+                <th className="text-right px-3 py-2.5 font-medium">أيامها</th>
+                <th className="text-right px-3 py-2.5 font-medium">أطول إجازة</th>
+                <th className="text-right px-3 py-2.5 font-medium">الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {all.map(({ r, stats, longBlocks, longDays, longest, isPast, isCurrent }) => {
+                const restPct = r.days ? Math.round((stats.offDays / r.days) * 100) : 0;
+                return (
+                  <tr key={r.id} style={{ borderTop: "1px solid var(--border)", background: isCurrent ? "var(--accent-softer)" : undefined }}>
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: r.color }} />
+                        <span className="font-medium truncate">{r.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 muted num whitespace-nowrap">{arabicDate(r.start, { short: true })} — {arabicDate(r.end, { short: true })}</td>
+                    <td className="px-3 py-2.5 num font-semibold" style={{ color: "var(--e-text)" }}>{stats.offDays}</td>
+                    <td className="px-3 py-2.5 num">{stats.shifts}</td>
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2 min-w-[90px]">
+                        <div className="flex-1"><MiniProgress value={restPct} color="var(--e)" height={4} /></div>
+                        <span className="num muted text-[9.5px] w-8">{restPct}%</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 num">{longBlocks.length}</td>
+                    <td className="px-3 py-2.5 num">{longDays || "—"}</td>
+                    <td className="px-3 py-2.5 num">{longest || "—"}</td>
+                    <td className="px-3 py-2.5">
+                      <span className="text-[9px] px-2 py-0.5 rounded-full" style={{ background: isCurrent ? "var(--accent-soft)" : "var(--surface-muted)", color: isCurrent ? "var(--accent)" : "var(--muted)" }}>
+                        {isCurrent ? "حالي" : isPast ? "سابق" : "قادم"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+              <tr style={{ borderTop: "2px solid var(--border-strong)", background: "var(--surface-muted)", fontWeight: 600 }}>
+                <td className="px-3 py-2.5">الإجمالي</td>
+                <td className="px-3 py-2.5 muted">كل السنة</td>
+                <td className="px-3 py-2.5 num" style={{ color: "var(--e-text)" }}>{totals.rest}</td>
+                <td className="px-3 py-2.5 num">{totals.work}</td>
+                <td className="px-3 py-2.5 num muted">{totalDays ? Math.round((totals.rest / totalDays) * 100) : 0}%</td>
+                <td className="px-3 py-2.5 num">{totals.longBlocks}</td>
+                <td className="px-3 py-2.5 num">{totals.longDays}</td>
+                <td className="px-3 py-2.5 num">{totals.longest}</td>
+                <td className="px-3 py-2.5 muted">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {all.filter((x) => x.longBlocks.length > 0).map(({ r, longBlocks, isCurrent }) => (
+          <div key={r.id} className="panel panel-pad">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: r.color }} />
+                <h3 className="text-[12.5px] font-semibold truncate">{r.name}</h3>
+                {isCurrent ? <span className="shift-chip" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>الحالي</span> : null}
+              </div>
+              <span className="text-[10px] muted">{longBlocks.length} إجازة طويلة · {longBlocks.reduce((s,b)=>s+b.days,0)} يوم</span>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {longBlocks.map((b, i) => (
+                <div key={i} className="rounded-xl px-3 py-2" style={{ background: "var(--e-soft)", border: "1px solid color-mix(in srgb, var(--e) 18%, transparent)" }}>
+                  <div className="flex items-center gap-2">
+                    <span className="num text-[16px] font-semibold" style={{ color: "var(--e-text)" }}>{b.days}</span>
+                    <span className="text-[10px]" style={{ color: "var(--e-text)" }}>أيام متتالية</span>
+                  </div>
+                  <p className="text-[9.5px] muted mt-1 num">{arabicDate(b.start, { short: true })} — {arabicDate(b.end, { short: true })}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {!all.some((x) => x.longBlocks.length > 0) ? (
+          <EmptyState icon="Palmtree" title="لا توجد إجازات طويلة" text="لا توجد فترة راحة أطول من ٣ أيام متتالية في الجدول الحالي." />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+
 /* ===== 60-reports.jsx ===== */
 /* ============================================================
    Annual harvest & reports
@@ -5777,12 +6443,32 @@ function SettingsModal({ open, onClose, state, setState, showToast, now, cloud }
               <span className="icon-box icon-box-sm"><Icon name="SlidersHorizontal" size={15} /></span>
               <div><h3 className="text-[12.5px] font-semibold">التفضيلات</h3><p className="text-[9.5px] muted">المظهر والتنبيهات</p></div>
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <div><p className="text-[11.5px] font-medium">مظهر التطبيق</p><p className="text-[9.5px] muted mt-0.5">تلقائي يتبع نظام جهازك</p></div>
-              <Segmented
-                value={state.settings.theme} onChange={(v) => patchSettings("theme", v)} size="sm"
-                options={[{ value: "auto", label: "تلقائي", icon: "Monitor" }, { value: "light", label: "فاتح", icon: "Sun" }, { value: "dark", label: "داكن", icon: "Moon" }]}
-              />
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div><p className="text-[11.5px] font-medium">مظهر التطبيق</p><p className="text-[9.5px] muted mt-0.5">اختر المظهر أو المزاج اللوني</p></div>
+                <Segmented
+                  value={["auto","light","dark"].includes(state.settings.theme) ? state.settings.theme : "auto"} onChange={(v) => patchSettings("theme", v)} size="sm"
+                  options={[{ value: "auto", label: "تلقائي", icon: "Monitor" }, { value: "light", label: "فاتح", icon: "Sun" }, { value: "dark", label: "داكن", icon: "Moon" }]}
+                />
+              </div>
+              <div className="mt-3">
+                <p className="text-[10px] muted mb-2">ثيمات مزاج هادئة</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: "hospital-night", label: "ليل المستشفى", icon: "MoonStar", bg: "linear-gradient(135deg,#141a2e,#2a3358)", fg: "#dfe4ff" },
+                    { id: "calm-morning", label: "صباح هادئ", icon: "Coffee", bg: "linear-gradient(135deg,#f3f6ee,#e6efe0)", fg: "#3d5a3d" },
+                    { id: "clinical-blue", label: "أزرق سريري", icon: "Droplets", bg: "linear-gradient(135deg,#eef4fa,#dbeaf7)", fg: "#2a5f96" }
+                  ].map((m) => {
+                    const active = state.settings.theme === m.id;
+                    return (
+                      <button key={m.id} onClick={() => patchSettings("theme", m.id)} className="rounded-xl p-3 text-right transition" style={{ background: m.bg, color: m.fg, border: active ? "2px solid var(--accent)" : "1px solid var(--border)", boxShadow: active ? "0 0 0 2px var(--accent-soft)" : "none" }}>
+                        <Icon name={m.icon} size={16} />
+                        <p className="text-[10.5px] font-semibold mt-2 leading-tight">{m.label}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
             <div className="hairline my-3" />
             <Toggle checked={state.settings.autoDischarge} onChange={(v) => patchSettings("autoDischarge", v)} label="تفريغ الأسرّة تلقائياً" description="بعد ٣٠ دقيقة من نهاية الشفت" />
@@ -6388,6 +7074,7 @@ const TABS = [
   { id: "import", label: "الاستيراد", icon: "FileSpreadsheet" },
   { id: "beds", label: "الأسرّة", icon: "BedDouble" },
   { id: "swap", label: "التبديل", icon: "ArrowLeftRight" },
+  { id: "leaves", label: "الإجازات", icon: "Palmtree" },
   { id: "reports", label: "الحصاد", icon: "BarChart3" }
 ];
 
@@ -6400,14 +7087,27 @@ function useNow(interval = 1000) {
   return now;
 }
 
+const THEMES = [
+  { id: "auto", label: "تلقائي", icon: "Monitor" },
+  { id: "light", label: "فاتح", icon: "Sun" },
+  { id: "dark", label: "داكن", icon: "Moon" },
+  { id: "hospital-night", label: "ليل المستشفى", icon: "MoonStar" },
+  { id: "calm-morning", label: "صباح هادئ", icon: "Coffee" },
+  { id: "clinical-blue", label: "أزرق سريري", icon: "Droplets" }
+];
+
 function useTheme(theme) {
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const dark = theme === "dark" || (theme === "auto" && media.matches);
+      const mood = (theme && theme.startsWith && ["hospital-night","calm-morning","clinical-blue"].includes(theme)) ? theme : "";
+      const isMood = !!mood;
+      const dark = theme === "dark" || theme === "hospital-night" || (theme === "auto" && media.matches);
       document.documentElement.classList.toggle("dark", dark);
+      if (mood) document.documentElement.setAttribute("data-mood", mood);
+      else document.documentElement.removeAttribute("data-mood");
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", dark ? "#081214" : "#f2f6f6");
+      if (meta) meta.setAttribute("content", dark ? (mood === "hospital-night" ? "#0b1020" : "#081214") : (mood === "calm-morning" ? "#f7f8f3" : mood === "clinical-blue" ? "#f3f7fb" : "#f2f6f6"));
     };
     apply();
     if (theme === "auto") {
@@ -6438,6 +7138,43 @@ function Toast({ toast, onClose }) {
   );
 }
 
+function WelcomeScreen({ onClose }) {
+  return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4" style={{ background: "rgba(8,18,20,.55)", backdropFilter: "blur(8px)" }}>
+      <div className="w-full max-w-md rounded-[28px] p-6 sm:p-8 text-center animate-page" style={{ background: "var(--surface)", border: "1px solid var(--border)", boxShadow: "0 24px 80px rgba(0,0,0,.22)" }}>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl mb-4" style={{ background: "linear-gradient(145deg, #0f766e, #14b8a6)", color: "#ecfeff", boxShadow: "0 10px 28px rgba(15,118,110,.28)" }}>
+          <Icon name="Stethoscope" size={30} />
+        </div>
+        <p className="text-[11px] font-medium tracking-wide" style={{ color: "var(--accent)" }}>أهلاً بك في منسّق الورديات الذكي</p>
+        <h2 className="display-title text-[28px] sm:text-[34px] leading-tight mt-2" style={{ color: "var(--text)" }}>
+          مرحبًا، د. ريان خان
+        </h2>
+        <p className="text-[12.5px] leading-relaxed mt-3 muted max-w-[30ch] mx-auto">
+          يوم عمل أوضح، وتسليم أسهل، وتوازن أفضل — كل شيء جاهز لك.
+        </p>
+        <div className="mt-6 grid grid-cols-3 gap-2 text-[10px]">
+          {[
+            { icon: "CalendarDays", label: "جدولك" },
+            { icon: "BedDouble", label: "أسرّتك" },
+            { icon: "ClipboardList", label: "تسليمك" }
+          ].map((item) => (
+            <div key={item.label} className="rounded-2xl px-2 py-3" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+              <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
+                <Icon name={item.icon} size={15} />
+              </div>
+              <span className="font-medium" style={{ color: "var(--text-soft)" }}>{item.label}</span>
+            </div>
+          ))}
+        </div>
+        <button className="btn btn-primary w-full justify-center mt-6 !py-3 !text-[13px]" onClick={onClose}>
+          <Icon name="ArrowLeft" size={16} /> ابدأ يومك
+        </button>
+        <p className="text-[9px] muted mt-3">بياناتك محفوظة على جهازك ويمكنك تفعيل المزامنة السحابية من الإعدادات.</p>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [state, setState] = useState(loadState);
   const now = useNow(1000);
@@ -6451,6 +7188,16 @@ function App() {
   const [shiftDate, setShiftDate] = useState(null);
   const [rotationEditing, setRotationEditing] = useState(null);
   const [handover, setHandover] = useState(null);
+  const [welcomeOpen, setWelcomeOpen] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return true;
+      const p = JSON.parse(raw);
+      return !(p && p.meta && p.meta.welcomed);
+    } catch (e) {
+      return true;
+    }
+  });
   const toastTimer = useRef(null);
 
   const live = activeShiftFor(state, now);
@@ -6513,6 +7260,15 @@ function App() {
     setHandover(null);
   }, [handover]);
 
+  const closeWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    setState((prev) => ({
+      ...prev,
+      doctor: { ...prev.doctor, name: prev.doctor?.name === "د. أحمد السالم" ? "د. ريان خان" : prev.doctor?.name },
+      meta: { ...prev.meta, welcomed: true }
+    }));
+  }, []);
+
   // Auto-discharge beds 30 minutes after the latest ended shift.
   useEffect(() => {
     if (!state.settings.autoDischarge) return;
@@ -6556,22 +7312,14 @@ function App() {
     return () => { cancelled = true; clearInterval(id); };
   }, [state.settings.autoDischarge, state.shifts, state.beds, state.meta?.autoCleared, showToast]);
 
-  // Pop the handover sheet once when a shift has just ended and the board still has cases.
-  useEffect(() => {
-    if (handover || (live && live.active)) return;
-    const ended = endedShiftForHandover(state, now, 30);
-    if (!ended) return;
-    if ((state.meta?.handoverSeen || []).includes(ended.dateKey)) return;
-    if (!state.beds.some((bed) => bed.occupied)) return;
-    setHandover({ ...ended, auto: true, snapshot: buildHandoverSnapshot(state, now, ended) });
-  }, [now, live, state, handover]);
+  // Handover popup is opened manually from the beds tab ("تسليم الشفت" button).
 
   const cycleTheme = () => {
-    const order = ["auto", "light", "dark"];
-    const next = order[(order.indexOf(themeMode) + 1) % order.length];
+    const order = THEMES.map((t) => t.id);
+    const next = order[(order.indexOf(themeMode) + 1) % order.length] || "auto";
     setState((prev) => ({ ...prev, settings: { ...prev.settings, theme: next } }));
   };
-  const themeInfo = themeMode === "dark" ? { icon: "Moon", label: "داكن" } : themeMode === "light" ? { icon: "Sun", label: "فاتح" } : { icon: "Monitor", label: "تلقائي" };
+  const themeInfo = THEMES.find((t) => t.id === themeMode) || THEMES[0];
   const notifications = notificationItems(state, now, live);
   const urgentCount = notifications.filter((n) => n.tone === "danger" || n.tone === "warn").length;
   const activeTab = TABS.find((t) => t.id === tab) || TABS[0];
@@ -6631,13 +7379,14 @@ function App() {
         {tab === "import" ? <ImportPage state={state} setState={setState} now={now} showToast={showToast} navigate={navigate} /> : null}
         {tab === "beds" ? <BedsPage state={state} setState={setState} now={now} live={live} showToast={showToast} openHandover={openHandover} /> : null}
         {tab === "swap" ? <SwapPage state={state} setState={setState} now={now} live={live} showToast={showToast} navigate={navigate} /> : null}
+        {tab === "leaves" ? <LeavesPage state={state} now={now} /> : null}
         {tab === "reports" ? <ReportsPage state={state} setState={setState} now={now} showToast={showToast} saveNow={saveNow} /> : null}
       </main>
 
       <footer className="app-footer mx-auto max-w-[1440px] px-4 sm:px-5 pb-8">
         <div className="border-t pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[9.5px] muted" style={{ borderColor: "var(--border)" }}>
           <span className="inline-flex items-center gap-1.5"><Icon name="HeartPulse" size={12} /> صُمّم بعناية لطبيب واحد · بياناتك محفوظة محليًا ومزامنة اختياريًا</span>
-          <span className="inline-flex items-center gap-2"><span>أداة تنظيمية وليست سجلاً طبياً</span><span className="opacity-30">·</span><span className="num">v1.2</span></span>
+          <span className="inline-flex items-center gap-2"><span>أداة تنظيمية وليست سجلاً طبياً</span><span className="opacity-30">·</span><span className="num">v1.4</span></span>
         </div>
       </footer>
 
@@ -6645,6 +7394,7 @@ function App() {
       <RotationEditorModal rotation={rotationEditing} open={!!rotationEditing} onClose={() => setRotationEditing(null)} setState={setState} state={state} now={now} showToast={showToast} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} state={state} setState={setState} showToast={showToast} now={now} cloud={cloud} />
       <NotificationsModal open={notificationsOpen} onClose={() => setNotificationsOpen(false)} state={state} now={now} live={live} navigate={navigate} />
+      {welcomeOpen ? <WelcomeScreen onClose={closeWelcome} /> : null}
       <HandoverModal handover={handover} onClose={closeHandover} showToast={showToast} />
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
