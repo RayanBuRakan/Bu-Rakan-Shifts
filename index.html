@@ -5,6 +5,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="وردياتي" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0b2528" />
   <meta name="description" content="منسّق الورديات الذكي للطبيب — منصة شخصية لإدارة الروتيشنات، الشفتات، الأسرّة، الأداء السريري والتوازن العائلي." />
   <title>منسّق الورديات الذكي للطبيب</title>
@@ -374,6 +379,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .panel {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1310,6 +1316,183 @@ html[data-mood="clinical-blue"] {
   .tab-btn span { font-size: 11px; }
 }
 
+/* ============================================================
+   Responsive tuning — iPhone Pro & iPad
+   ============================================================ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* iOS Safari zooms the page when a form control under 16px is focused.
+   Keep every control at 16px on touch-sized screens to avoid that jump. */
+@media (max-width: 820px) {
+  body input[type="text"],
+  body input[type="search"],
+  body input[type="email"],
+  body input[type="password"],
+  body input[type="date"],
+  body input[type="time"],
+  body input[type="number"],
+  body input[type="tel"],
+  body input:not([type]),
+  body textarea.field,
+  body select.field,
+  body .field {
+    font-size: 16px !important;
+  }
+  body input[type="date"],
+  body input[type="time"] {
+    min-height: 46px;
+  }
+}
+
+/* Readable supporting text on larger tablets / desktops too.
+   A milder lift keeps dense iPad Pro and desktop layouts from shrinking. */
+@media (min-width: 1024px) {
+  [class*="text-[8px]"] { font-size: 10px !important; }
+  [class*="text-[8.5px]"] { font-size: 10px !important; }
+  [class*="text-[9px]"] { font-size: 10.5px !important; }
+  [class*="text-[9.5px]"] { font-size: 11px !important; }
+  [class*="text-[10px]"] { font-size: 11px !important; }
+  [class*="text-[10.5px]"] { font-size: 11.5px !important; }
+  .chart-bar .bar-label { font-size: 10.5px; }
+}
+
+/* Readable supporting text on phones and tablets.
+   The UI leans on tiny utility sizes; lift them back to a legible range. */
+@media (max-width: 1023px) {
+  [class*="text-[8px]"] { font-size: 10.5px !important; }
+  [class*="text-[8.5px]"] { font-size: 11px !important; }
+  [class*="text-[9px]"] { font-size: 11px !important; }
+  [class*="text-[9.5px]"] { font-size: 11.5px !important; }
+  [class*="text-[10px]"] { font-size: 12px !important; }
+  [class*="text-[10.5px]"] { font-size: 12px !important; }
+  [class*="text-[11px]"] { font-size: 12.5px !important; }
+  [class*="text-[11.5px]"] { font-size: 13px !important; }
+  [class*="text-[12px]"] { font-size: 13.5px !important; }
+  [class*="text-[12.5px]"] { font-size: 14px !important; }
+  [class*="text-[13px]"] { font-size: 14.5px !important; }
+  [class*="text-[13.5px]"] { font-size: 15px !important; }
+  [class*="text-[14.5px]"] { font-size: 15.5px !important; }
+  [class*="text-[15px]"] { font-size: 16px !important; }
+  [class*="text-[16px]"] { font-size: 17px !important; }
+  [class*="text-[18px]"] { font-size: 19px !important; }
+  [class*="text-[19px]"] { font-size: 20px !important; }
+  [class*="text-[20px]"] { font-size: 21px !important; }
+  [class*="text-[22px]"] { font-size: 23px !important; }
+  [class*="text-[24px]"] { font-size: 25px !important; }
+  [class*="text-[25px]"] { font-size: 26px !important; }
+  [class*="text-[26px]"] { font-size: 27px !important; }
+  [class*="text-[27px]"] { font-size: 28px !important; }
+  [class*="text-[28px]"] { font-size: 29px !important; }
+  [class*="text-[30px]"] { font-size: 31px !important; }
+
+  .field-label { font-size: 12.5px; }
+  .shift-chip { font-size: 11.5px; }
+  .cal-shift-line { font-size: 11.5px; }
+  .calendar-weekday { font-size: 10.5px; }
+  .rotation-card { width: 220px; }
+  .chart-bar .bar-label { font-size: 11px; }
+}
+
+/* iPhone (including 393/402/430pt Pro widths) */
+@media (max-width: 430px) {
+  [class*="text-[8px]"] { font-size: 11px !important; }
+  [class*="text-[8.5px]"] { font-size: 11.5px !important; }
+  [class*="text-[9px]"] { font-size: 11.5px !important; }
+  [class*="text-[9.5px]"] { font-size: 12px !important; }
+  [class*="text-[10px]"] { font-size: 12px !important; }
+  [class*="text-[10.5px]"] { font-size: 12.5px !important; }
+
+  .panel-pad { padding: 15px; }
+  .panel { border-radius: 20px; }
+  .stat-tile { padding: 12px 13px; border-radius: 14px; }
+  .cal-shift-line { font-size: 10.5px; gap: 3px; }
+  .cal-shift-line .cal-short { display: none; }
+  .calendar-day { min-height: 58px; padding: 4px; border-radius: 9px; }
+  .calendar-day .day-number { width: 22px; height: 22px; font-size: 12px; }
+  .calendar-grid { gap: 4px; }
+  .app-header { gap: 8px; }
+  .app-header h1 { font-size: 14.5px !important; }
+  .app-header p { text-overflow: ellipsis; }
+}
+
+@media (max-width: 380px) {
+  .app-header p { display: none; }
+  .app-header { padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* Comfortable touch targets + safe areas on phones */
+@media (max-width: 640px) {
+  .nav-shell {
+    padding-top: env(safe-area-inset-top);
+  }
+  .btn {
+    min-height: 46px;
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+  .btn-sm {
+    min-height: 38px;
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 11px;
+  }
+  .btn-icon { width: 46px; height: 46px; min-height: 46px; }
+  .btn-icon.btn-sm { width: 38px; height: 38px; min-height: 38px; }
+  .app-header button { min-height: 40px; }
+  .tab-btn {
+    min-height: 44px;
+    font-size: 12.5px;
+    padding: 9px 12px;
+    scroll-snap-align: center;
+  }
+  .tab-btn svg { width: 16px; height: 16px; }
+  .app-header { padding-top: 9px; padding-bottom: 9px; }
+  main {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom)) !important;
+  }
+  footer.app-footer {
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom)) !important;
+  }
+  nav[aria-label="التنقل الرئيسي"] {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+  }
+  .modal-overlay {
+    padding: 10px 10px 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .modal-card {
+    max-height: min(92dvh, 920px);
+    border-radius: 24px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .toast {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    min-width: min(94vw, 380px);
+    max-width: 94vw;
+  }
+  .icon-box-lg { width: 46px; height: 46px; border-radius: 15px; }
+  .procedure-btn { min-height: 58px; }
+}
+
+/* iPad portrait & landscape — use the width instead of one long column */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .calendar-day { min-height: 88px; }
+  .calendar-day .day-number { width: 26px; height: 26px; font-size: 13px; }
+  .cal-code { font-size: 10px; }
+  .stat-tile { padding: 14px 16px; }
+  .rotation-card { width: 226px; }
+  .modal-card { max-height: min(86dvh, 900px); }
+}
+
 </style>
   <style>
     #boot-splash {
@@ -2045,11 +2228,26 @@ function rotationTimes(times) {
 
 function buildRotations(yearStart) {
   const start = parseKey(yearStart);
-  const [yearStartDate, yearEndDate] = yearRangeFromStart(yearStart);
-  const totalDays = daysBetweenInclusive(keyOf(yearStartDate), keyOf(yearEndDate));
+  const y = start.getFullYear();
+  const ny = y + 1;
+  const ranges = [
+    [new Date(y, 9, 1),  new Date(y, 9, 31)],
+    [new Date(y, 10, 1), new Date(y, 10, 28)],
+    [new Date(y, 10, 29),new Date(y, 11, 26)],
+    [new Date(y, 11, 27),new Date(ny, 0, 23)],
+    [new Date(ny, 0, 24),new Date(ny, 1, 20)],
+    [new Date(ny, 1, 21),new Date(ny, 2, 20)],
+    [new Date(ny, 2, 21),new Date(ny, 3, 17)],
+    [new Date(ny, 3, 18),new Date(ny, 4, 15)],
+    [new Date(ny, 4, 16),new Date(ny, 5, 12)],
+    [new Date(ny, 5, 13),new Date(ny, 6, 10)],
+    [new Date(ny, 6, 11),new Date(ny, 7, 7)],
+    [new Date(ny, 7, 8), new Date(ny, 8, 4)],
+    [new Date(ny, 8, 5), new Date(ny, 8, 30)]
+  ];
   return ROTATION_TEMPLATES.map((t, i) => {
-    const rStart = i === 12 ? addDays(start, 28 * i) : addDays(start, 28 * i);
-    const rEnd = i === 12 ? yearEndDate : addDays(rStart, 27);
+    const rStart = ranges[i][0];
+    const rEnd = ranges[i][1];
     return {
       id: `rot_${i + 1}`,
       index: i + 1,
@@ -2069,52 +2267,9 @@ function createInitialState(now = new Date()) {
   const yearStart = defaultAcademicStart(now);
   const rotations = buildRotations(yearStart);
   const todayKey = keyOf(now);
+  // نبدأ بجدول فارغ تمامًا: لا نولّد أي ورديات وهمية.
   const shifts = {};
   const dayStats = {};
-
-  rotations.forEach((rot, idx) => {
-    const pattern = SHIFT_PATTERNS[idx % SHIFT_PATTERNS.length];
-    const rotStart = parseKey(rot.start);
-    const count = daysBetweenInclusive(rot.start, rot.end);
-    for (let i = 0; i < count; i++) {
-      const dateKey = keyOf(addDays(rotStart, i));
-      const type = pattern[i % pattern.length];
-      const code = type !== "OFF" && idx === 1 && i % 9 === 3 ? "TL" : (type !== "OFF" && idx === 1 && i % 13 === 6 ? "T" : null);
-      shifts[dateKey] = { type, ...(code ? { code } : {}) };
-    }
-  });
-
-  // A meaningful demo for the current day within the active academic year.
-  if (shifts[todayKey] && todayKey >= rotations[0].start && todayKey <= rotations[12].end) {
-    const currentType = shifts[todayKey].type === "OFF" ? "E" : shifts[todayKey].type;
-    shifts[todayKey] = { type: currentType };
-  }
-
-  // Deterministic historical clinical activity.
-  const yearEndKey = rotations[12].end;
-  const docBase = { D: 17, E: 12, N: 9 };
-  rotations.forEach((rot) => {
-    let cursor = parseKey(rot.start);
-    const count = daysBetweenInclusive(rot.start, rot.end);
-    for (let i = 0; i < count; i++) {
-      const k = keyOf(addDays(cursor, i));
-      const type = shifts[k] ? shifts[k].type : "OFF";
-      if (k < todayKey && type !== "OFF") {
-        const base = docBase[type] || 10;
-        const patients = base + Math.floor(seeded(k, 2) * (type === "D" ? 10 : 7));
-        const procCount = Math.floor(seeded(k, 7) * 4);
-        const procedures = {};
-        for (let j = 0; j < procCount; j++) {
-          const proc = PROCEDURES[Math.floor(seeded(k + j, 11) * PROCEDURES.length)];
-          if (proc) procedures[proc.id] = (procedures[proc.id] || 0) + 1;
-        }
-        dayStats[k] = { patients, procedures };
-      }
-    }
-  });
-  if (shifts[todayKey] && shifts[todayKey].type !== "OFF") {
-    dayStats[todayKey] = { patients: 7, procedures: { suture: 1, ecg: 1 } };
-  }
 
   return {
     version: APP_VERSION,
@@ -2172,7 +2327,13 @@ function loadState() {
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.version || !parsed.rotations || !parsed.shifts) return createInitialState();
-    return parsed;
+    // احتفظ فقط بالورديات الواقعة داخل تواريخ الروتيشنات (احذف أي يوم خارجها).
+    const ranges = (parsed.rotations || []).filter((r) => r && r.start && r.end);
+    const shifts = {};
+    Object.keys(parsed.shifts || {}).forEach((k) => {
+      if (ranges.some((r) => k >= r.start && k <= r.end)) shifts[k] = parsed.shifts[k];
+    });
+    return { ...parsed, shifts };
   } catch (e) {
     console.warn("Unable to load local state", e);
     return createInitialState();
@@ -2741,7 +2902,7 @@ function LiveShiftCard({ state, setState, now, live, navigate, showToast, openSh
 
   if (!live) {
     return (
-      <div className="panel panel-pad xl:col-span-7 flex flex-col items-center justify-center min-h-[330px] text-center">
+      <div className="panel panel-pad md:col-span-7 flex flex-col items-center justify-center min-h-[330px] text-center">
         <span className="icon-box icon-box-lg mb-4"><Icon name="CalendarOff" size={23} /></span>
         <h3 className="font-display text-lg font-semibold">لا توجد ورديات قادمة</h3>
         <p className="text-[12.5px] muted mt-2 max-w-[36ch] leading-relaxed">لم نجد أي شفت غير يوم راحة في الجدول الحالي. يمكنك تعديل الجدول أو استيراد جدول جديد.</p>
@@ -2753,7 +2914,7 @@ function LiveShiftCard({ state, setState, now, live, navigate, showToast, openSh
   }
 
   return (
-    <div className="panel live-card panel-pad xl:col-span-7 anim" style={{ "--shift": meta.color }}>
+    <div className="panel live-card panel-pad md:col-span-7 anim" style={{ "--shift": meta.color }}>
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -2871,7 +3032,7 @@ function RotationRadar({ state, now, rotation, navigate, openRotationModal }) {
   const todayKey = keyOf(now);
 
   return (
-    <div className="panel panel-pad xl:col-span-5 flex flex-col">
+    <div className="panel panel-pad md:col-span-5 flex flex-col">
       <SectionHead
         icon="Radar"
         title="رادار الروتيشن"
@@ -2994,7 +3155,7 @@ function HydrationCard({ state, setState, now, active, showToast }) {
   };
 
   return (
-    <div className="panel panel-pad flex flex-col">
+    <div className="panel panel-pad md:col-span-6 lg:col-span-4 flex flex-col">
       <SectionHead
         icon="GlassWater"
         title="الترطيب والكافيين"
@@ -3089,7 +3250,7 @@ function FamilyCard({ state, setState, now, showToast }) {
   };
 
   return (
-    <div className="panel panel-pad flex flex-col">
+    <div className="panel panel-pad md:col-span-6 lg:col-span-4 flex flex-col">
       <SectionHead
         icon="HeartHandshake"
         title="منسّق الأسرة والمنزل"
@@ -3162,7 +3323,7 @@ function BriefingCard({ state, now, active, rotation, showToast }) {
   const text = `إحاطة ${state.doctor.name} — ${arabicDate(keyOf(now))}\n${items.map((i) => `• ${i.text}`).join("\n")}`;
 
   return (
-    <div className="panel panel-pad flex flex-col overflow-hidden relative">
+    <div className="panel panel-pad md:col-span-12 lg:col-span-4 flex flex-col overflow-hidden relative">
       <div className="absolute inset-x-0 top-0 h-28 pointer-events-none" style={{ background: "radial-gradient(80% 100% at 85% 0%, var(--accent-soft), transparent)" }} />
       <div className="relative">
         <SectionHead icon="Sparkles" title="الإحاطة الذكية" subtitle="ملخّصك قبل الشفت" action={<span className="inline-flex items-center gap-1 text-[9.5px] muted"><span className="dot-live" /> الآن</span>} />
@@ -3240,7 +3401,7 @@ function TodayPage({ state, setState, now, live, navigate, showToast, openShiftM
         </div>
       </section>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 mt-5">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-5">
         <LiveShiftCard state={state} setState={setState} now={now} live={live} navigate={navigate} showToast={showToast} openShiftModal={openShiftModal} openHandover={openHandover} />
         <RotationRadar state={state} now={now} rotation={rotation} navigate={navigate} openRotationModal={openRotationModal} />
         <HydrationCard state={state} setState={setState} now={now} active={live} showToast={showToast} />
@@ -3430,7 +3591,7 @@ function RotationDetailPanel({ state, setState, rotation, now, showToast, openSh
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 mt-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-4">
         <StatTile label="الورديات" value={stats.shifts} icon="Stethoscope" sub={`${stats.workedShifts} منجزة`} />
         <StatTile label="المرضى" value={totalPatients} icon="Users" sub="مجموع الروتيشن" />
         <StatTile label="الليالي" value={stats.nights} icon="MoonStar" sub={`${stats.remainingNights} متبقية`} />
@@ -3573,7 +3734,19 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
   const monthShiftList = cells.filter((d) => isSameMonth(d, cursor) && getAssignment(state, keyOf(d)));
   const monthWork = monthShiftList.filter((d) => getType(state, keyOf(d)) !== "OFF").length;
 
-  const moveMonth = (delta) => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1));
+  const firstRot = state.rotations[0];
+  const lastRot = state.rotations[state.rotations.length - 1];
+  const minMonth = firstRot ? new Date(parseKey(firstRot.start).getFullYear(), parseKey(firstRot.start).getMonth(), 1) : null;
+  const maxMonth = lastRot ? new Date(parseKey(lastRot.end).getFullYear(), parseKey(lastRot.end).getMonth(), 1) : null;
+  const atMin = minMonth && cursor.getTime() <= minMonth.getTime();
+  const atMax = maxMonth && cursor.getTime() >= maxMonth.getTime();
+
+  const moveMonth = (delta) => {
+    const next = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1);
+    if (minMonth && next.getTime() < minMonth.getTime()) return;
+    if (maxMonth && next.getTime() > maxMonth.getTime()) return;
+    setCursor(next);
+  };
   const goToday = () => setCursor(new Date(now.getFullYear(), now.getMonth(), 1));
 
   return (
@@ -3651,12 +3824,12 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b" style={{ borderColor: "var(--border)" }}>
           <div className="flex items-center gap-2">
-            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => moveMonth(1)} aria-label="الشهر السابق"><Icon name="ChevronRight" size={16} /></button>
+            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => moveMonth(1)} aria-label="الشهر السابق" disabled={atMax}><Icon name="ChevronRight" size={16} /></button>
             <div className="text-center min-w-[136px]">
               <h2 className="font-display text-[16px] font-semibold">{monthLabel(cursor.getFullYear(), cursor.getMonth())}</h2>
               <p className="text-[9.5px] muted mt-0.5">{monthWork} وردية هذا الشهر</p>
             </div>
-            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => moveMonth(-1)} aria-label="الشهر التالي"><Icon name="ChevronLeft" size={16} /></button>
+            <button className="btn btn-secondary btn-icon btn-sm" onClick={() => moveMonth(-1)} aria-label="الشهر التالي" disabled={atMin}><Icon name="ChevronLeft" size={16} /></button>
             <button className="btn btn-ghost btn-sm" onClick={goToday}>اليوم</button>
           </div>
           <div className="flex items-center gap-3 text-[10px] muted">
@@ -3674,25 +3847,24 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
             {cells.map((d) => {
               const k = keyOf(d);
               const inMonth = isSameMonth(d, cursor);
-              const inYear = k >= yearStart && k <= yearEnd;
+              const rot = state.rotations.find((r) => r.start && r.end && k >= r.start && k <= r.end) || null;
+              if (!rot) return <div key={k} className="calendar-day outside" aria-hidden="true" />;
               const a = getAssignment(state, k);
-              const t = a ? a.type : inYear ? "OFF" : null;
+              const t = a ? a.type : "OFF";
               const isToday = k === todayKey;
-              const rot = inYear ? getRotationForDate(state, k) : null;
-              const meta = t ? SHIFT_TYPES[t] : null;
+              const meta = SHIFT_TYPES[t];
               return (
                 <button
                   key={k}
-                  onClick={() => inYear && openShiftModal(k)}
+                  onClick={() => openShiftModal(k)}
                   className={`calendar-day ${!inMonth ? "outside" : ""} ${isToday ? "today" : ""}`}
                   style={{
                     "--rot": rot?.color || "var(--accent)",
-                    background: inMonth && inYear && t && t !== "OFF"
+                    background: inMonth && t && t !== "OFF"
                       ? `color-mix(in srgb, var(--${t.toLowerCase()}-soft) 62%, var(--surface-muted))`
                       : undefined
                   }}
-                  aria-label={`${arabicDate(k)} — ${t ? SHIFT_TYPES[t].label : "خارج السنة"}`}
-                  disabled={!inYear}
+                  aria-label={`${arabicDate(k)} — ${SHIFT_TYPES[t].label}`}
                 >
                   {rot ? <span className="rotation-mark" /> : null}
                   <div className="flex items-start justify-between gap-1">
@@ -3703,7 +3875,7 @@ function CalendarPage({ state, setState, now, showToast, openShiftModal, openRot
                     <div className="cal-day-shift">
                       <span className="cal-shift-line">
                         <span className={`shift-dot dot-${t}`} />
-                        <span>{t === "OFF" ? "راحة" : `${meta.label} · ${meta.short}`}</span>
+                        <span>{t === "OFF" ? "راحة" : meta.label}{t !== "OFF" ? <span className="cal-short"> · {meta.short}</span> : null}</span>
                       </span>
                       {t !== "OFF" ? <span className="text-[8.5px] faint hidden sm:block">{timeLabelFromString(getTimes(state, k)[t]?.start)}</span> : null}
                     </div>
@@ -3864,10 +4036,18 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
     const eDate = end || rotation.end;
     if (sDate > eDate) { showToast("تاريخ بداية الروتيشن يجب أن يكون قبل النهاية.", "TriangleAlert"); return; }
     const days = Math.max(1, diffDays(eDate, sDate) + 1);
-    setState((prev) => ({
-      ...prev,
-      rotations: prev.rotations.map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, start: sDate, end: eDate, days, times: clone(times), goalProcedures: goalProcedures === "" ? "" : Math.max(0, Number(goalProcedures)||0), goalPatients: goalPatients === "" ? "" : Math.max(0, Number(goalPatients)||0) } : r).sort((a,b)=>a.start.localeCompare(b.start)).map((r,i)=>({ ...r, index: i+1 }))
-    }));
+    setState((prev) => {
+      const rotations = prev.rotations
+        .map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, start: sDate, end: eDate, days, times: clone(times), goalProcedures: goalProcedures === "" ? "" : Math.max(0, Number(goalProcedures)||0), goalPatients: goalPatients === "" ? "" : Math.max(0, Number(goalPatients)||0) } : r)
+        .sort((a,b)=>a.start.localeCompare(b.start))
+        .map((r,i)=>({ ...r, index: i+1 }));
+      // احذف أي وردية أصبحت خارج تواريخ الروتيشنات بعد التعديل.
+      const shifts = {};
+      Object.keys(prev.shifts || {}).forEach((k) => {
+        if (rotations.some((r) => k >= r.start && k <= r.end)) shifts[k] = prev.shifts[k];
+      });
+      return { ...prev, rotations, shifts };
+    });
     showToast("تم حفظ إعدادات الروتيشن.", "Route");
     onClose();
   };
@@ -4289,13 +4469,19 @@ function findDoctorCell(rows, doctorName) {
 
 function inferHeaderRow(rows, doctorRow, doctorCol, anchor) {
   let best = null;
-  for (let r = Math.max(0, doctorRow - 5); r < doctorRow; r++) {
+  // ابحث في كل الصفوف فوق الطبيب (وليس ٥ صفوف فقط)، لأن جداول Excel/Sheets
+  // قد تحتوي عنوان الرسالة وصفوف أسماء/أرقام هواتف بين صف التواريخ وصف الطبيب.
+  for (let r = 0; r < doctorRow; r++) {
     const row = rows[r] || [];
     let count = 0;
     for (let c = doctorCol + 1; c < row.length; c++) {
       if (parseDateCell(row[c], anchor)) count++;
     }
-    if (!best || count > best.count || (count === best.count && r > best.r)) best = { r, count };
+    if (
+      !best ||
+      count > best.count ||
+      (count === best.count && r > best.r) // عند التعادل: الأقرب لصف الطبيب
+    ) best = { r, count };
   }
   return best && best.count >= 2 ? best.r : -1;
 }
@@ -4515,7 +4701,7 @@ function parseWorkbookBuffer(buffer, options) {
     if (!ws || !ws["!ref"]) return;
     let rows = [];
     try {
-      rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "", blankrows: false });
+      rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "", blankrows: true });
     } catch (e) {
       rows = [];
     }
@@ -4588,18 +4774,20 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const [anchorKey, setAnchorKey] = useState(monthKey(now));
   const [startDate, setStartDate] = useState("");
   const [ignoreDates, setIgnoreDates] = useState(false);
+  const [replaceAll, setReplaceAll] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [sourceLabel, setSourceLabel] = useState("");
   const inputRef = useRef(null);
-  const [yearStart, yearEnd] = [state.rotations[0]?.start, state.rotations[12]?.end];
 
   const sourceTitle = mode === "link" ? "رابط Google Sheets" : mode === "file" ? file?.name || "ملف Excel / CSV" : mode === "image" ? imageFile?.name || "صورة جدول" : "نص الجدول";
   const parsedShifts = result?.shifts || [];
-  const inRange = parsedShifts.filter((s) => s.date >= yearStart && s.date <= yearEnd);
-  const outOfRange = parsedShifts.length - inRange.length;
-  const applyShifts = parsedShifts; // transfer exactly as parsed
+  // انقل فقط الأيام الواقعة داخل تواريخ الروتيشنات الـ13.
+  const inRotation = (date) => state.rotations.some((r) => r.start && r.end && date >= r.start && date <= r.end);
+  const applyShifts = parsedShifts.filter((s) => inRotation(s.date));
+  const outOfRange = parsedShifts.length - applyShifts.length;
+  const currentShiftCount = Object.keys(state.shifts || {}).length;
 
   const setSample = () => {
     const rows = sampleScheduleRows(now);
@@ -4696,7 +4884,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const apply = () => {
     if (!applyShifts.length) return;
     setState((prev) => {
-      const shifts = { ...prev.shifts };
+      const shifts = replaceAll ? {} : { ...prev.shifts };
       applyShifts.forEach((s) => {
         shifts[s.date] = { type: s.type, ...(s.code ? { code: s.code } : {}) };
       });
@@ -4711,7 +4899,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
         }
       };
     });
-    showToast(`تم استيراد ${applyShifts.length} وردية وتحديث الجدول كما هي.`, "FileCheck2");
+    showToast(replaceAll ? `تم استبدال الجدول واستيراد ${applyShifts.length} وردية فقط.` : `تم استيراد ${applyShifts.length} وردية وتحديث الجدول.`, "FileCheck2");
     setResult(null);
     navigate("calendar");
   };
@@ -4733,8 +4921,8 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
         </p>
       </section>
 
-      <div className="grid lg:grid-cols-12 gap-4">
-        <div className="panel panel-pad lg:col-span-8">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="panel panel-pad min-w-0 md:col-span-8">
           <SectionHead icon="FileSpreadsheet" title="مصدر الجدول" subtitle="اختر طريقة الاستيراد المناسبة" />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
             {modes.map((m) => (
@@ -4872,7 +5060,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-4">
+        <div className="min-w-0 md:col-span-4 space-y-4">
           <div className="panel panel-pad">
             <SectionHead icon="ListChecks" title="كيف يعمل؟" subtitle="ثلاث خطوات فقط" />
             <div className="mt-4 space-y-3">
@@ -4912,14 +5100,14 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
         </div>
       </div>
 
-      {result?.ok ? (
+          {result?.ok ? (
         <div className="panel panel-pad mt-4 animate-page">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="icon-box icon-box-lg" style={{ background: "var(--d-soft)", color: "var(--d-text)" }}><Icon name="FileCheck2" size={21} /></span>
               <div>
                 <h2 className="font-display text-[16px] font-semibold">تم العثور على {result.shifts.length} وردية</h2>
-                <p className="text-[10.5px] muted mt-0.5">الطبيب: {result.doctorCell} · المصدر: {result.sheetName || sourceLabel || sourceTitle} · {applyShifts.length} وردية</p>
+                <p className="text-[10.5px] muted mt-0.5">الطبيب: {result.doctorCell} · المصدر: {result.sheetName || sourceLabel || sourceTitle} · {applyShifts.length} وردية داخل الروتيشنات</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -4927,11 +5115,19 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
               <button className="btn btn-primary" onClick={apply} disabled={!applyShifts.length}><Icon name="CheckCheck" size={15} /> تطبيق {applyShifts.length} وردية</button>
             </div>
           </div>
-          {outOfRange > 0 ? <div className="mt-3 alert-soft rounded-xl px-3 py-2 text-[10px] flex items-center gap-1.5"><Icon name="Info" size={12} /> {outOfRange} وردية خارج نطاق الروتيشنات الحالي — سيتم استيرادها كما هي أيضًا (يمكنك تعديل تواريخ الروتيشنات من الجدول).</div> : null}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+            <label className="flex items-center gap-2 text-[10.5px] cursor-pointer">
+              <input type="checkbox" checked={replaceAll} onChange={(e) => setReplaceAll(e.target.checked)} />
+              استبدال الجدول بالكامل (حذف {currentShiftCount} وردية موجودة حاليًا)
+            </label>
+            <span className="text-[9.5px] muted">{replaceAll ? "سيبقى فقط ما في الملف — بدون أي ورديات مؤلّفة." : "سيتم دمج الملف مع الورديات الحالية."}</span>
+          </div>
+          {outOfRange > 0 ? <div className="mt-3 alert-soft rounded-xl px-3 py-2 text-[10px] flex items-center gap-1.5"><Icon name="Info" size={12} /> {outOfRange} وردية خارج تواريخ الروتيشنات الـ13 — لن تُستورد (عدّل تواريخ الروتيشنات من الجدول إذا لزم).</div> : null}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 mt-4 max-h-[260px] overflow-auto scrollbar-thin pl-1">
             {result.shifts.slice(0, 120).map((s) => {
+              const valid = inRotation(s.date);
               return (
-                <div key={s.date} className="rounded-xl px-2 py-2" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+                <div key={s.date} className={`rounded-xl px-2 py-2 ${valid ? "" : "opacity-40"}`} title={valid ? "" : "خارج تواريخ الروتيشنات — لن تُستورد"} style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
                   <div className="flex items-center justify-between gap-1">
                     <span className="num text-[9.5px] font-medium">{arabicDate(s.date, { short: true })}</span>
                     {s.code ? <span className="cal-code">{s.code}</span> : null}
@@ -5080,7 +5276,7 @@ function BedCard({ bed, privacyBlur, movingId, onEdit, onDischarge, onMove, onSe
             <p className="text-[10.5px] font-medium" style={{ color: "var(--accent)" }}>{bed.code || `حالة ${bed.id}`}</p>
             <p className="text-[10px] muted mt-1 min-h-[30px] leading-relaxed line-clamp-2">{bed.note || "لا توجد ملاحظة"}</p>
           </div>
-          <div className="flex items-center justify-between gap-1 mt-3">
+          <div className="flex flex-wrap items-center justify-between gap-1 mt-3">
             <span className="text-[8.5px] faint inline-flex items-center gap-1" title={bed.since ? dateTimeLabel(bed.since) : ""}><Icon name="Clock3" size={9} /> {bed.since ? timeLabel(new Date(bed.since)) : "—"}</span>
             <div className="flex items-center gap-1">
               <button className="btn btn-ghost btn-icon btn-sm" onClick={(e) => { e.stopPropagation(); onMove(bed.id); }} aria-label="نقل أو تبديل السرير" style={{ color: isMoving ? "var(--accent)" : undefined }}><Icon name="ArrowLeftRight" size={12} /></button>
@@ -5290,8 +5486,8 @@ function BedsPage({ state, setState, now, live, showToast, openHandover }) {
         <StatTile label="إجراءات الروتيشن" value={rotationCumulative.total} icon="Activity" sub={rotation ? rotation.name : "—"} />
       </div>
 
-      <div className="grid xl:grid-cols-12 gap-4">
-        <div className="panel panel-pad xl:col-span-8">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="panel panel-pad min-w-0 md:col-span-7 lg:col-span-8">
           <SectionHead
             icon="LayoutGrid"
             title="لوحة الأسرّة"
@@ -5389,7 +5585,7 @@ function BedsPage({ state, setState, now, live, showToast, openHandover }) {
           </div>
         </div>
 
-        <div className="xl:col-span-4 space-y-4">
+        <div className="min-w-0 md:col-span-5 lg:col-span-4 space-y-4">
           <div className="panel panel-pad">
             <SectionHead
               icon="Zap"
@@ -5861,8 +6057,8 @@ function SwapPage({ state, setState, now, live, showToast, navigate }) {
         </div>
       </div>
 
-      <div className="grid xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-7 space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="min-w-0 md:col-span-7 space-y-4">
           <div className="panel panel-pad">
             <SectionHead icon="CalendarSync" title="اختر التبديل" subtitle="مناوبتك الحالية مقابل يوم راحة بديل" />
             <div className="grid sm:grid-cols-[1fr_28px_1fr] items-center gap-2 mt-4">
@@ -5931,7 +6127,7 @@ function SwapPage({ state, setState, now, live, showToast, navigate }) {
           </div>
         </div>
 
-        <div className="xl:col-span-5 space-y-4">
+        <div className="min-w-0 md:col-span-5 space-y-4">
           <div className="panel panel-pad relative overflow-hidden">
             <div className="absolute inset-x-0 top-0 h-28" style={{ background: `radial-gradient(90% 100% at 80% 0%, color-mix(in srgb, ${verdict.tone} 13%, transparent), transparent)` }} />
             <div className="relative">
@@ -6030,7 +6226,7 @@ function LeavesPage({ state, now }) {
         <p className="text-[12px] muted mt-1.5">أيام الراحة لكل روتيشن + الإجازات الطويلة (أكثر من ٣ أيام) + الإجمالي السنوي</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-4">
         <StatTile label="إجمالي أيام الراحة" value={totals.rest} icon="Coffee" sub={`من ${totalDays} يوم`} />
         <StatTile label="إجمالي الورديات" value={totals.work} icon="Stethoscope" sub="كل الروتيشنات" />
         <StatTile label="إجازات طويلة" value={totals.longBlocks} icon="Palmtree" sub="أكثر من ٣ أيام" />
@@ -6231,7 +6427,7 @@ function ReportsPage({ state, setState, now, showToast, saveNow }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
         <StatTile label="ساعات العمل" value={formatHours(annual.workedHours)} unit="ساعة" icon="Clock3" sub={`من ${formatHours(annual.plannedHours)} مخططة`} />
         <StatTile label="المرضى" value={annual.patients} unit="مريض" icon="Users" sub={`${annual.workedShifts} وردية فعلية`} />
         <StatTile label="متوسط PPH" value={annual.pph.toFixed(1)} unit="PPH" icon="Gauge" sub="مرضى / ساعة" />
@@ -6240,8 +6436,8 @@ function ReportsPage({ state, setState, now, showToast, saveNow }) {
         <StatTile label="روتيشن مكتمل" value={`${annual.completedRotations}/13`} icon="Trophy" sub={`${annual.perRotation.filter((r) => r.stats.completed > 0 && r.stats.completed < 100).length} قيد الإنجاز`} />
       </div>
 
-      <div className="grid xl:grid-cols-12 gap-4">
-        <div className="panel panel-pad xl:col-span-8 print-block">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="panel panel-pad min-w-0 md:col-span-7 lg:col-span-8 print-block">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <SectionHead icon="ChartNoAxesColumnIncreasing" title="مقارنة الروتيشنات" subtitle="اختر المؤشر واضغط أي عمود لعرض التفاصيل" />
             <div className="no-print">
@@ -6313,7 +6509,7 @@ function ReportsPage({ state, setState, now, showToast, saveNow }) {
           ) : null}
         </div>
 
-        <div className="panel panel-pad xl:col-span-4 print-block">
+        <div className="panel panel-pad min-w-0 md:col-span-5 lg:col-span-4 print-block">
           <SectionHead icon="PieChart" title="توزيع الإجراءات" subtitle={`${procTotals.total} إجراء هذا العام`} />
           <div className="flex justify-center mt-5">
             <div className="relative h-[150px] w-[150px] rounded-full" style={{ background: conicGradient(procTotals.sorted, procTotals.total) }}>
@@ -7312,6 +7508,14 @@ function App() {
     window.history.replaceState(null, "", `#${tab}`);
   }, [tab]);
 
+  // Keep the active tab visible in the horizontally scrollable nav (iPhone width).
+  useEffect(() => {
+    const el = document.querySelector(".tab-btn.active");
+    if (el && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [tab]);
+
   const saveNow = useCallback(() => {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   }, [state]);
@@ -7472,7 +7676,7 @@ function App() {
       <footer className="app-footer mx-auto max-w-[1440px] px-4 sm:px-5 pb-8">
         <div className="border-t pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[9.5px] muted" style={{ borderColor: "var(--border)" }}>
           <span className="inline-flex items-center gap-1.5"><Icon name="HeartPulse" size={12} /> صُمّم بعناية لطبيب واحد · بياناتك محفوظة محليًا ومزامنة اختياريًا</span>
-          <span className="inline-flex items-center gap-2"><span>أداة تنظيمية وليست سجلاً طبياً</span><span className="opacity-30">·</span><span className="num">v1.4</span></span>
+          <span className="inline-flex items-center gap-2"><span>أداة تنظيمية وليست سجلاً طبياً</span><span className="opacity-30">·</span><span className="num">v1.7</span></span>
         </div>
       </footer>
 
