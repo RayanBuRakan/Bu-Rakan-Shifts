@@ -4336,7 +4336,7 @@ function parseRowOrientation(rows, doc, anchor, getStyle, doctorName) {
   for (let c = doc.c + 1; c < row.length; c++) {
     let date = header[c] ? parseDateCellWithRollover(header[c], monthAnchor, prevDate) : null;
     if (date) prevDate = date;
-    if (!date) date = prevDate ? addDays(prevDate, 1) : addDays(new Date(anchor.year, anchor.month, 1), seq);
+    if (!date) date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
     seq++;
     const cell = getStyle ? getStyle(doc.r, c) : null;
     const colorType = colorTypeFromStyle(cell);
@@ -4367,7 +4367,7 @@ function parseColumnOrientation(rows, doc, anchor, getStyle) {
     const rawDate = rows[r]?.[bestDateCol];
     let date = parseDateCellWithRollover(rawDate, anchor, prevDate);
     if (date) prevDate = date;
-    if (!date) date = prevDate ? addDays(prevDate, 1) : addDays(new Date(anchor.year, anchor.month, 1), seq);
+    if (!date) date = prevDate ? addDays(prevDate, 1) : (anchor.explicitStart ? addDays(anchor.explicitStart, seq) : addDays(new Date(anchor.year, anchor.month, 1), seq));
     seq++;
     const cell = getStyle ? getStyle(r, doc.c) : null;
     const colorType = colorTypeFromStyle(cell);
@@ -4420,7 +4420,11 @@ function parseScheduleRows(inputRows, options = {}) {
   const doctorName = options.doctorName || "";
   const anchorKey = options.anchorKey || monthKey(new Date());
   const [yearStr, monthStr] = anchorKey.split("-");
-  const anchor = { year: Number(yearStr) || new Date().getFullYear(), month: clamp((Number(monthStr) || 1) - 1, 0, 11) };
+  let anchor = { year: Number(yearStr) || new Date().getFullYear(), month: clamp((Number(monthStr) || 1) - 1, 0, 11) };
+  const explicitStart = options.startDate ? parseKey(String(options.startDate)) : null;
+  if (explicitStart && !isNaN(explicitStart.getTime())) {
+    anchor = { year: explicitStart.getFullYear(), month: explicitStart.getMonth(), explicitStart };
+  }
   const getStyle = options.getStyle || null;
 
   if (!rows.length) return { ok: false, error: "الجدول فارغ أو غير مقروء." };
@@ -4564,6 +4568,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const [dragging, setDragging] = useState(false);
   const [doctorName, setDoctorName] = useState(state.doctor.name);
   const [anchorKey, setAnchorKey] = useState(monthKey(now));
+  const [startDate, setStartDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -4613,7 +4618,7 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
     setBusy(true);
     try {
       let parsed;
-      const baseOptions = { doctorName, anchorKey };
+      const baseOptions = { doctorName, anchorKey, startDate: startDate || undefined };
       if (mode === "link") {
         if (!link.trim()) throw new Error("ضع رابط Google Sheets أولاً.");
         const rows = await fetchGoogleSheetCsv(link);
@@ -4814,8 +4819,9 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
               </div>
             </div>
             <div>
-              <label className="field-label">شهر البداية (عند غياب التواريخ)</label>
-              <input type="month" className="field" value={anchorKey} onChange={(e) => setAnchorKey(e.target.value)} />
+              <label className="field-label">تاريخ أول يوم في الجدول (مهم عند غياب التواريخ)</label>
+              <input type="date" className="field" value={startDate} onChange={(e) => { setStartDate(e.target.value); if(e.target.value) setAnchorKey(e.target.value.slice(0,7)); }} />
+              <p className="text-[9px] muted mt-1">إذا كان الجدول يبدأ من منتصف/نهاية الشهر، حدّد أول يوم هنا ليُستورد بالترتيب الصحيح.</p>
             </div>
           </div>
 
