@@ -3831,6 +3831,8 @@ function ShiftEditorModal({ state, setState, dateKey, open, onClose, showToast }
 function RotationEditorModal({ rotation, open, onClose, setState, state, now, showToast }) {
   const [name, setName] = useState("");
   const [hospital, setHospital] = useState("");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [times, setTimes] = useState(clone(DEFAULT_TIMES));
   const [goalProcedures, setGoalProcedures] = useState("");
   const [goalPatients, setGoalPatients] = useState("");
@@ -3839,6 +3841,8 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
     if (!open || !rotation) return;
     setName(rotation.name);
     setHospital(rotation.hospital);
+    setStart(rotation.start || "");
+    setEnd(rotation.end || "");
     setTimes(rotationTimes(rotation.times));
     setGoalProcedures(rotation.goalProcedures ?? "");
     setGoalPatients(rotation.goalPatients ?? "");
@@ -3856,9 +3860,13 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
     showToast("تم تعميم التوقيتات على الروتيشنات الـ ١٣.", "Layers");
   };
   const save = () => {
+    const sDate = start || rotation.start;
+    const eDate = end || rotation.end;
+    if (sDate > eDate) { showToast("تاريخ بداية الروتيشن يجب أن يكون قبل النهاية.", "TriangleAlert"); return; }
+    const days = Math.max(1, diffDays(eDate, sDate) + 1);
     setState((prev) => ({
       ...prev,
-      rotations: prev.rotations.map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, times: clone(times), goalProcedures: goalProcedures === "" ? "" : Math.max(0, Number(goalProcedures)||0), goalPatients: goalPatients === "" ? "" : Math.max(0, Number(goalPatients)||0) } : r)
+      rotations: prev.rotations.map((r) => r.id === rotation.id ? { ...r, name: name.trim() || r.name, hospital: hospital.trim() || r.hospital, start: sDate, end: eDate, days, times: clone(times), goalProcedures: goalProcedures === "" ? "" : Math.max(0, Number(goalProcedures)||0), goalPatients: goalPatients === "" ? "" : Math.max(0, Number(goalPatients)||0) } : r).sort((a,b)=>a.start.localeCompare(b.start)).map((r,i)=>({ ...r, index: i+1 }))
     }));
     showToast("تم حفظ إعدادات الروتيشن.", "Route");
     onClose();
@@ -3879,6 +3887,14 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
           <input className="field" value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="اسم المستشفى" />
         </div>
         <div>
+          <label className="field-label">تاريخ البداية</label>
+          <input className="field" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+        </div>
+        <div>
+          <label className="field-label">تاريخ النهاية</label>
+          <input className="field" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+        </div>
+        <div>
           <label className="field-label">هدف الإجراءات (اختياري)</label>
           <input className="field" type="number" min="0" value={goalProcedures} onChange={(e) => setGoalProcedures(e.target.value)} placeholder="مثال: 20" />
         </div>
@@ -3887,6 +3903,7 @@ function RotationEditorModal({ rotation, open, onClose, setState, state, now, sh
           <input className="field" type="number" min="0" value={goalPatients} onChange={(e) => setGoalPatients(e.target.value)} placeholder="مثال: 200" />
         </div>
       </div>
+      <p className="text-[9.5px] muted mt-2">يمكنك تغيير تواريخ الروتيشن لتطابق جدولك الحقيقي (حتى لو يبدأ منتصف/نهاية الشهر).</p>
       <div className="mt-4 flex items-center justify-between">
         <div>
           <p className="text-[12.5px] font-medium">توقيتات الشفتات</p>
@@ -4283,17 +4300,43 @@ function inferHeaderRow(rows, doctorRow, doctorCol, anchor) {
   return best && best.count >= 2 ? best.r : -1;
 }
 
+function parseDateCellWithRollover(value, anchor, prevDate) {
+  let date = parseDateCell(value, anchor);
+  if (!date) return null;
+  // If source gave only a day number (or day+weekday) we anchored to anchor.month.
+  // Detect month rollover: 29,30,31,1,2 => month+1.
+  const raw = String(value == null ? "" : value).trim();
+  const isDayOnly = /^\d{1,2}$/.test(raw) || /^(?:sun|mon|tue|wed|thu|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday|أحد|احد|اثنين|إثنين|ثلاثاء|اربعاء|أربعاء|خميس|جمعة|سبت)?\s*\d{1,2}\s*(?:sun|mon|tue|wed|thu|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday|أحد|احد|اثنين|إثنين|ثلاثاء|اربعاء|أربعاء|خميس|جمعة|سبت)?$/i.test(normalizeArabic(raw).toLowerCase());
+  const isDayMonthNoYear = /^\d{1,2}[\/\-.]\d{1,2}$/.test(raw);
+  if (prevDate && (isDayOnly || (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 31))) {
+    // keep moving forward across month boundaries
+    let candidate = new Date(prevDate.getFullYear(), prevDate.getMonth(), date.getDate());
+    if (candidate <= prevDate) candidate = new Date(prevDate.getFullYear(), prevDate.getMonth() + 1, date.getDate());
+    // but if it's wildly far (> 45 days), keep original
+    if (diffDays(keyOf(candidate), keyOf(prevDate)) <= 45) return candidate;
+  }
+  if (prevDate && isDayMonthNoYear) {
+    // for dd/mm without year, keep year continuity
+    let candidate = new Date(prevDate.getFullYear(), date.getMonth(), date.getDate());
+    if (diffDays(keyOf(candidate), keyOf(prevDate)) < -200) candidate = new Date(prevDate.getFullYear()+1, date.getMonth(), date.getDate());
+    return candidate;
+  }
+  return date;
+}
+
 function parseRowOrientation(rows, doc, anchor, getStyle, doctorName) {
   const monthAnchor = findMonthAnchor(rows, doc.r, anchor);
   const headerRow = inferHeaderRow(rows, doc.r, doc.c, monthAnchor);
   const header = headerRow >= 0 ? rows[headerRow] : [];
   const result = [];
   let seq = 0;
+  let prevDate = null;
 
   const row = rows[doc.r] || [];
   for (let c = doc.c + 1; c < row.length; c++) {
-    let date = header[c] ? parseDateCell(header[c], monthAnchor) : null;
-    if (!date) date = addDays(new Date(anchor.year, anchor.month, 1), seq);
+    let date = header[c] ? parseDateCellWithRollover(header[c], monthAnchor, prevDate) : null;
+    if (date) prevDate = date;
+    if (!date) date = prevDate ? addDays(prevDate, 1) : addDays(new Date(anchor.year, anchor.month, 1), seq);
     seq++;
     const cell = getStyle ? getStyle(doc.r, c) : null;
     const colorType = colorTypeFromStyle(cell);
@@ -4319,10 +4362,12 @@ function parseColumnOrientation(rows, doc, anchor, getStyle) {
   }
   const result = [];
   let seq = 0;
+  let prevDate = null;
   for (let r = doc.r + 1; r < rows.length; r++) {
     const rawDate = rows[r]?.[bestDateCol];
-    let date = parseDateCell(rawDate, anchor);
-    if (!date) date = addDays(new Date(anchor.year, anchor.month, 1), seq);
+    let date = parseDateCellWithRollover(rawDate, anchor, prevDate);
+    if (date) prevDate = date;
+    if (!date) date = prevDate ? addDays(prevDate, 1) : addDays(new Date(anchor.year, anchor.month, 1), seq);
     seq++;
     const cell = getStyle ? getStyle(r, doc.c) : null;
     const colorType = colorTypeFromStyle(cell);
@@ -4337,14 +4382,16 @@ function parseRepeatedDoctorRows(rows, doctorName, anchor, getStyle) {
   const tokens = doctorNameTokens(doctorName);
   const fullName = normalizeArabic(String(doctorName || "").replace(/^د\.?\s*/i, "").trim());
   const result = [];
+  let prevDate = null;
   rows.forEach((row, r) => {
     if (!row.some((c) => cellMatchesDoctor(c, tokens, fullName))) return;
     let date = null, dateCol = -1;
     for (let c = 0; c < row.length; c++) {
-      date = parseDateCell(row[c], anchor);
+      date = parseDateCellWithRollover(row[c], anchor, prevDate);
       if (date) { dateCol = c; break; }
     }
     if (!date) return;
+    prevDate = date;
     for (let c = 0; c < row.length; c++) {
       if (c === dateCol) continue;
       if (cellMatchesDoctor(row[c], tokens, fullName)) continue;
@@ -4525,8 +4572,10 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   const [yearStart, yearEnd] = [state.rotations[0]?.start, state.rotations[12]?.end];
 
   const sourceTitle = mode === "link" ? "رابط Google Sheets" : mode === "file" ? file?.name || "ملف Excel / CSV" : mode === "image" ? imageFile?.name || "صورة جدول" : "نص الجدول";
-  const inRange = result?.shifts?.filter((s) => s.date >= yearStart && s.date <= yearEnd) || [];
-  const outOfRange = (result?.shifts?.length || 0) - inRange.length;
+  const parsedShifts = result?.shifts || [];
+  const inRange = parsedShifts.filter((s) => s.date >= yearStart && s.date <= yearEnd);
+  const outOfRange = parsedShifts.length - inRange.length;
+  const applyShifts = parsedShifts; // transfer exactly as parsed
 
   const setSample = () => {
     const rows = sampleScheduleRows(now);
@@ -4621,10 +4670,10 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
   };
 
   const apply = () => {
-    if (!inRange.length) return;
+    if (!applyShifts.length) return;
     setState((prev) => {
       const shifts = { ...prev.shifts };
-      inRange.forEach((s) => {
+      applyShifts.forEach((s) => {
         shifts[s.date] = { type: s.type, ...(s.code ? { code: s.code } : {}) };
       });
       return {
@@ -4634,11 +4683,11 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
           ...prev.meta,
           importedAt: new Date().toISOString(),
           importSource: sourceLabel || sourceTitle,
-          lastImportCount: inRange.length
+          lastImportCount: applyShifts.length
         }
       };
     });
-    showToast(`تم استيراد ${inRange.length} وردية وتحديث الجدول.`, "FileCheck2");
+    showToast(`تم استيراد ${applyShifts.length} وردية وتحديث الجدول كما هي.`, "FileCheck2");
     setResult(null);
     navigate("calendar");
   };
@@ -4841,20 +4890,19 @@ function ImportPage({ state, setState, now, showToast, navigate }) {
               <span className="icon-box icon-box-lg" style={{ background: "var(--d-soft)", color: "var(--d-text)" }}><Icon name="FileCheck2" size={21} /></span>
               <div>
                 <h2 className="font-display text-[16px] font-semibold">تم العثور على {result.shifts.length} وردية</h2>
-                <p className="text-[10.5px] muted mt-0.5">الطبيب: {result.doctorCell} · المصدر: {result.sheetName || sourceLabel || sourceTitle} · {inRange.length} داخل السنة العملية</p>
+                <p className="text-[10.5px] muted mt-0.5">الطبيب: {result.doctorCell} · المصدر: {result.sheetName || sourceLabel || sourceTitle} · {applyShifts.length} وردية</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <button className="btn btn-secondary" onClick={() => setResult(null)}>إلغاء</button>
-              <button className="btn btn-primary" onClick={apply} disabled={!inRange.length}><Icon name="CheckCheck" size={15} /> تطبيق {inRange.length} وردية</button>
+              <button className="btn btn-primary" onClick={apply} disabled={!applyShifts.length}><Icon name="CheckCheck" size={15} /> تطبيق {applyShifts.length} وردية</button>
             </div>
           </div>
-          {outOfRange > 0 ? <div className="mt-3 alert-soft rounded-xl px-3 py-2 text-[10px] flex items-center gap-1.5"><Icon name="AlertTriangle" size={12} /> {outOfRange} وردية خارج نطاق السنة العملية ({arabicDate(yearStart, { short: true })} — {arabicDate(yearEnd, { short: true })}) ستُتجاهل.</div> : null}
+          {outOfRange > 0 ? <div className="mt-3 alert-soft rounded-xl px-3 py-2 text-[10px] flex items-center gap-1.5"><Icon name="Info" size={12} /> {outOfRange} وردية خارج نطاق الروتيشنات الحالي — سيتم استيرادها كما هي أيضًا (يمكنك تعديل تواريخ الروتيشنات من الجدول).</div> : null}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 mt-4 max-h-[260px] overflow-auto scrollbar-thin pl-1">
             {result.shifts.slice(0, 120).map((s) => {
-              const valid = s.date >= yearStart && s.date <= yearEnd;
               return (
-                <div key={s.date} className={`rounded-xl px-2 py-2 ${valid ? "" : "opacity-40"}`} style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
+                <div key={s.date} className="rounded-xl px-2 py-2" style={{ background: "var(--surface-muted)", border: "1px solid var(--border)" }}>
                   <div className="flex items-center justify-between gap-1">
                     <span className="num text-[9.5px] font-medium">{arabicDate(s.date, { short: true })}</span>
                     {s.code ? <span className="cal-code">{s.code}</span> : null}
